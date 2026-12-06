@@ -18,11 +18,16 @@ const NOISE = new Set(
 )
 
 
-/** 真书里定义句前常有评注标记：「徐注：」「原文：」「按：」「此谓」……不剥掉就匹配不上 */
-const LEAD_IN = /^(?:[\u4e00-\u9fa5]{0,3}(?:注|按|案|云|谓|曰|文|解|疏|笺)|编者|原文|原文云|案语)?\s*[：:]\s*/
+/**
+ * 真书里定义句前常有评注标记，不剥掉就匹配不上。两类：
+ *   A. 小标题：「白话译文」「译文」「原文」—— 后面常没有冒号，只接空格
+ *   B. 评注落款：「徐注：」「按：」「案：」—— 必须有冒号才算，否则会误伤正文（「按」在文言里也作动词）
+ */
+const LEAD_TITLE = /^(?:白话译文|白话|白话文|译文|今译|原文|原文云|编者按|案语)\s*[：:]?\s*/
+const LEAD_NOTE = /^(?:[\u4e00-\u9fa5]{0,3}(?:注|按|案|云|谓|曰|解|疏|笺))\s*[：:]\s*/
 
 function stripLeadIn(s: string): string {
-  return s.replace(LEAD_IN, '').trim()
+  return s.replace(LEAD_TITLE, '').replace(LEAD_NOTE, '').trim()
 }
 
 /**
@@ -46,6 +51,8 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
 
       let term = ''
       let def = ''
+      /** 「X又称Y」里的 Y：别名要双向登记，查「喜神」也得能查到它是什么 */
+      let alias = ''
 
       const m1 = s.match(/(?:^|[，,；;])\s*(?:所谓|所謂)?([\u4e00-\u9fa5]{1,5})者[，,]?\s*(.{3,70}?)(?:也|矣)?$/)
       const m2 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
@@ -55,10 +62,34 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
       const m4 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*(.{3,50}?)之谓也$/)
       // 「X者，盖……也」：推测式定义
       const m5 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*盖(.{5,55}?)(?:也|矣)?$/)
+      // 「X为Y也」：命理书最核心的判词句式，**没有「者」字** ——
+      //   「巳中丙火为用神也」「甲木为相神也」
+      // 注意这与「X者，Y也」方向相反：
+      //   X者Y也 → X 是术语，Y 是定义
+      //   X为Y也 → **Y 是术语**（用神），X 只是一个实例（丙火）
+      const m6 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{1,8})为([\u4e00-\u9fa5]{2,5})(?:也|矣)$/)
+      // 「X又称Y」：别名定义，白话与注文里常见 ——「相神又称喜神」
+      const m7 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})(?:又称|又名|亦称)([\u4e00-\u9fa5]{2,5})$/)
+
+      // 释义最短允许几字。m6 的释义是「实例」（丙火），两字就够；
+      // 其余句式要求名词短语，4 字以下多半是切碎的残句
+      let minDef = 4
 
       // 顺序要紧：m1 极宽松，会吞掉下面所有模式，
       // 必须让更具体的「之谓也 / 谓 / 乃 / 盖」先匹配
-      if (m4) {
+      if (m6) {
+        term = m6[2]
+        // X 是**这一个命例**里的取值，不是概念定义 ——
+        // 界面上若只写「用神 ← 巳中丙火」，读起来像「用神就是用丙火」，是错的。
+        // 加「例：」标出它的身份。
+        def = '例：' + m6[1].replace(/^(?:[此是故皆乃則则而以及其]+)/, '').trim()
+        minDef = 4
+      } else if (m7) {
+        // 别名不是释义，但「相神又称喜神」本身就是一条有用的事实
+        term = m7[1]
+        def = '又称' + m7[2]
+        alias = m7[2]
+      } else if (m4) {
         // 倒装要还原语序，否则释义读起来是反的
         term = m4[1]
         def = m4[1] + '即' + m4[2].trim()
@@ -86,11 +117,29 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
       // 「日元强者抑之，日元弱者扶之」是条件句，不是定义 ——
       // 真定义的释义是名词短语，不会挂一串分句
       if ((def.match(/[，,]/g) ?? []).length >= 2) continue
+      // 排比对照句：「格正者贵，格变者富」被切成「格正 ← 贵，格变者富」。
+      // 铁证是释义里**残留一个「者……」，且后面还跟着字**。
+      // 注意释义**以「者」收尾**是合法的（「辅用神而立格局者」＝辅佐用神的那个东西），
+      // 所以要先剥掉句末的「者」再判断。
+      if (def.replace(/者\s*$/, '').includes('者')) continue
       def = def.replace(/[也矣耳焉乎哉兮]$/, '').replace(/[，,]\s*$/, '').trim()
   // 走到 m1 兜底时，仍可能残留「乃 / 盖 / 所谓」这类虚词
   def = def.replace(/^(?:乃|蓋|盖|所謂|所谓)/, '').trim()
       // 剥掉虚词后 4 字也算合格（如「命之枢机」），门槛放在 3 字以下才丢
-      if (def.length < 4) continue
+      if (def.length < minDef) continue
+
+      // 别名反向登记：查「喜神」时应当看到「相神的别称」，而不是查不到
+      if (alias) {
+        alias = alias.replace(/^(?:[故是然則则此其而以及夫蓋盖惟唯且若]|所謂|所谓)+/, '').trim()
+        if (alias && alias !== term && !NOISE.has(alias)) {
+          const a = found.get(alias)
+          if (!a) {
+            found.set(alias, { term: alias, def: `${term}的别称`, book, page: pg.p, count: 1 })
+          } else {
+            a.count++
+          }
+        }
+      }
 
       const old = found.get(term)
       if (!old) {
@@ -212,6 +261,7 @@ function parseDefSentence(raw: string): { term: string; def: string } | null {
   if (NOISE.has(term)) return null
   if (/^[一是二三四五六七八九十]/.test(term)) return null
   if ((def.match(/[，,]/g) ?? []).length >= 2) return null
+  if (def.replace(/者\s*$/, '').includes('者')) return null
   def = def.replace(/[也矣耳焉乎哉兮]$/, '').replace(/[，,]\s*$/, '').trim()
   // 走到 m1 兜底时，仍可能残留「乃 / 盖 / 所谓」这类虚词
   def = def.replace(/^(?:乃|蓋|盖|所謂|所谓)/, '').trim()

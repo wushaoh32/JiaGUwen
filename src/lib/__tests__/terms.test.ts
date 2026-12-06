@@ -88,3 +88,49 @@ describe('两种句式在同一页里可以共存', () => {
     expect(names).toContain('调候')
   })
 })
+
+describe('判词与别名句式：命理书的核心写法', () => {
+  const run = (text: string) =>
+    extractTerms(
+      { name: 'r', books: [{ name: '书' }], pages: [{ b: 0, p: 1, t: text }], skipped: 0, total: 1 },
+      50,
+    )
+
+  it('X为Y也 → 术语是 Y（用神），不是实例 X（丙火）', () => {
+    const r = run('巳中丙火为用神也。')
+    expect(r.map((t) => t.term)).toContain('用神')
+    expect(r.map((t) => t.term)).not.toContain('丙火')
+  })
+
+  it('X为Y也 的释义记的是实例', () => {
+    const r = run('巳中丙火为用神也。')
+    expect(r.find((t) => t.term === '用神')?.def).toContain('丙火')
+  })
+
+  it('「壬水为相」这种单字省略不算（相 太泛）', () => {
+    const r = run('甲木以酉金官星为用，全靠壬水为相，官格因此成立。')
+    expect(r.some((t) => t.term === '相' || t.term === '用')).toBe(false)
+  })
+
+  it('X又称Y → 双向登记', () => {
+    const r = run('相神又称喜神。')
+    const terms = r.map((t) => t.term)
+    expect(terms).toContain('相神')
+    expect(terms).toContain('喜神')
+  })
+
+  it('排比对照句不该劈成定义：「格正者贵，格变者富」', () => {
+    const r = run('格正者贵，格变者富。')
+    expect(r.some((t) => t.def.includes('格变者'))).toBe(false)
+  })
+
+  it('释义以「者」收尾是合法的，不能误删', () => {
+    const r = run('相神者，辅用神而立格局者也。')
+    expect(r.find((t) => t.term === '相神')?.def).toContain('辅用神')
+  })
+
+  it('「白话译文」小标题要被剥掉（后面没有冒号）', () => {
+    const r = run('白话译文 相神又称喜神')
+    expect(r.map((t) => t.term)).toContain('相神')
+  })
+})
