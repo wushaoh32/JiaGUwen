@@ -90,6 +90,30 @@
     window.speechSynthesis.speak(u)
   }
 
+  /**
+   * 在浏览器自带的 PDF 阅读器里打开这一页。
+   * 能进索引的都是文字版 PDF，用户要的是「这一页在书里的位置」，
+   * 而不是把它渲染成一张不能选中、不能搜的图片。
+   */
+  function openInPdf(e: MouseEvent) {
+    e.stopPropagation()
+    const f = app.fileMap.get(hit.b)
+    if (!f) {
+      errMsg = '这是缓存的索引，原文件已不在内存。重新选一次文件夹即可打开原 PDF。'
+      return
+    }
+    const url = URL.createObjectURL(f)
+    const target = url + '#page=' + hit.p + '&zoom=120'
+    const w = window.open(target, '_blank')
+    if (!w) {
+      errMsg = '浏览器拦截了新标签页，请允许本站弹窗后重试'
+      URL.revokeObjectURL(url)
+      return
+    }
+    // PDF 还在读，过早 revoke 会白屏
+    setTimeout(() => URL.revokeObjectURL(url), 90_000)
+  }
+
   const docCache = new Map<number, any>()
 
   async function renderPage(e: MouseEvent) {
@@ -181,7 +205,7 @@
     <pre class="full" bind:this={fullEl}>{#each segs as s}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}</pre>
     <div class="foot">
       <span>本页到此为止 · 共 {hit.t.length} 字</span>
-      <button class="link" onclick={renderPage}>{showCanvas ? '收起原页' : '看这一页原图 ↗'}</button>
+      <button class="link" onclick={openInPdf} title="在新标签页打开原 PDF 并跳到这一页；若浏览器未自动跳转，请手动翻到第 {hit.p} 页">在 PDF 里打开第 {hit.p} 页 ↗</button>
     </div>
     {#if showCanvas}
       <div class="cvwrap">
