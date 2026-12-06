@@ -41,13 +41,31 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
 
       const m1 = s.match(/^(?:所谓|所謂)?([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{5,70}?)(?:也|矣)?$/)
       const m2 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
+      // 「X者，乃……也」：文言里很常见，等于「X者，就是……」
+      const m3 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*乃(.{5,60}?)(?:也|矣)?$/)
+      // 「X者，Y之谓也」：倒装定义，「Y 说的就是 X」
+      const m4 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{3,50}?)之谓也$/)
+      // 「X者，盖……也」：推测式定义
+      const m5 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*盖(.{5,55}?)(?:也|矣)?$/)
 
-      if (m1) {
-        term = m1[1]
-        def = m1[2]
+      // 顺序要紧：m1 极宽松，会吞掉下面所有模式，
+      // 必须让更具体的「之谓也 / 谓 / 乃 / 盖」先匹配
+      if (m4) {
+        // 倒装要还原语序，否则释义读起来是反的
+        term = m4[1]
+        def = m4[1] + '即' + m4[2].trim()
       } else if (m2) {
         term = m2[1]
         def = '谓' + m2[2]
+      } else if (m3) {
+        term = m3[1]
+        def = m3[2]
+      } else if (m5) {
+        term = m5[1]
+        def = m5[2]
+      } else if (m1) {
+        term = m1[1]
+        def = m1[2]
       } else {
         continue
       }
@@ -55,6 +73,8 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
       if (NOISE.has(term)) continue
       if (/^[一是二三四五六七八九十]/.test(term)) continue // 「一者」「二者」这类
       def = def.replace(/[也矣耳焉乎哉兮]$/, '').replace(/[，,]\s*$/, '').trim()
+  // 走到 m1 兜底时，仍可能残留「乃 / 盖 / 所谓」这类虚词
+  def = def.replace(/^(?:乃|蓋|盖|所謂|所谓)/, '').trim()
       // 剥掉虚词后 4 字也算合格（如「命之枢机」），门槛放在 3 字以下才丢
       if (def.length < 4) continue
 
@@ -147,13 +167,27 @@ function parseDefSentence(s: string): { term: string; def: string } | null {
   let def = ''
   const m1 = s.match(/^(?:所谓|所謂)?([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{5,70}?)(?:也|矣)?$/)
   const m2 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
+  const m3 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*乃(.{5,60}?)(?:也|矣)?$/)
+  const m4 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{3,50}?)之谓也$/)
+  const m5 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*盖(.{5,55}?)(?:也|矣)?$/)
 
-  if (m1) {
-    term = m1[1]
-    def = m1[2]
+  // 顺序要紧：m1 极宽松，会吞掉下面所有模式，
+  // 必须让更具体的「之谓也 / 谓 / 乃 / 盖」先匹配，否则释义里会残留这些虚词
+  if (m4) {
+    term = m4[1]
+    def = m4[1] + '即' + m4[2].trim()
   } else if (m2) {
     term = m2[1]
     def = '谓' + m2[2]
+  } else if (m3) {
+    term = m3[1]
+    def = m3[2]
+  } else if (m5) {
+    term = m5[1]
+    def = m5[2]
+  } else if (m1) {
+    term = m1[1]
+    def = m1[2]
   } else {
     return null
   }
@@ -161,6 +195,8 @@ function parseDefSentence(s: string): { term: string; def: string } | null {
   if (NOISE.has(term)) return null
   if (/^[一是二三四五六七八九十]/.test(term)) return null
   def = def.replace(/[也矣耳焉乎哉兮]$/, '').replace(/[，,]\s*$/, '').trim()
+  // 走到 m1 兜底时，仍可能残留「乃 / 盖 / 所谓」这类虚词
+  def = def.replace(/^(?:乃|蓋|盖|所謂|所谓)/, '').trim()
   if (def.length < 4) return null
 
   return { term, def }
