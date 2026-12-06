@@ -34,7 +34,7 @@
 
     <button class="sample" onclick={() => { app.setLibrary(sampleLibrary()); app.query = '用神'; app.runSearch() }}>
       先用示例试试
-      <em>3 本古籍节选，免下载、免准备</em>
+      <em>3 本古籍节选改写，41 页，免下载</em>
     </button>
 
     <div class="tip">完全离线 · 不上传 · 索引存在本机</div>
