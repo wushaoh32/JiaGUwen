@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTermVariants } from '../terms'
+import { buildTermVariants, defSimilarity } from '../terms'
 import type { Library } from '../types'
 
 const lib: Library = {
@@ -76,5 +76,40 @@ describe('buildTermVariants：同词异解', () => {
 
   it('空库返回空数组', () => {
     expect(buildTermVariants({ ...lib, pages: [] })).toEqual([])
+  })
+})
+
+
+describe('defSimilarity：释义相似度（别把措辞差异当观点差异）', () => {
+  it('完全相同 → 1', () => {
+    expect(defSimilarity('八字之骨干', '八字之骨干')).toBe(1)
+  })
+
+  it('只差虚词 → 判为相同', () => {
+    // 「之」是虚词，剥掉后完全一样
+    expect(defSimilarity('八字之骨干', '八字骨干')).toBe(1)
+  })
+
+  it('措辞相近但字面不同 → 高于阈值', () => {
+    // 文言里更常见的是加一个虚词或换个虚词
+    expect(defSimilarity('辅用神而成格', '辅用神以成格')).toBeGreaterThanOrEqual(0.5)
+    expect(defSimilarity('命之枢机', '命为枢机')).toBeGreaterThanOrEqual(0.5)
+  })
+
+  it('意思确实不同 → 低于阈值', () => {
+    const a = '命之枢机'
+    const b = '取用神之法以月令为主而参以日主强弱'
+    expect(defSimilarity(a, b)).toBeLessThan(0.5)
+  })
+
+  it('空串 → 0，不崩', () => {
+    expect(defSimilarity('', '八字骨干')).toBe(0)
+    expect(defSimilarity('', '')).toBe(0)
+  })
+
+  it('单字释义走单字比较，不返回 NaN', () => {
+    const r = defSimilarity('命', '命')
+    expect(Number.isFinite(r)).toBe(true)
+    expect(r).toBe(1)
   })
 })

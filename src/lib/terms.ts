@@ -207,6 +207,41 @@ function parseDefSentence(s: string): { term: string; def: string } | null {
  * 只保留出现在 2 本以上书里的术语 —— 单书里定义再准，也谈不上「异解」。
  * 排序把「表述不同」的放前面，因为那才是值得追究的。
  */
+
+/** 定义句里的虚词，比较前先剥掉 ——「八字之骨干」与「八字骨干」是同一句话 */
+const FUNC_WORDS = /[之其也者而以及於于為为所之乎哉矣焉]/
+
+/**
+ * 两个释义的相似度：二字组合的 Jaccard 系数。
+ * 用二字而不是单字，是因为单字太容易撞（「命」两边都有），
+ * 二字组合才代表「说法」。
+ */
+export function defSimilarity(a: string, b: string): number {
+  const norm = (s: string) =>
+    s.replace(/\s+/g, '').split('').filter((c) => !FUNC_WORDS.test(c)).join('')
+  const A = norm(a)
+  const B = norm(b)
+  if (!A || !B) return 0
+  if (A === B) return 1
+
+  const grams = (s: string) => {
+    const set = new Set<string>()
+    for (let i = 0; i + 2 <= s.length; i++) set.add(s.substring(i, i + 2))
+    // 太短（只有 1 字）时退回单字集合
+    if (set.size === 0) for (const c of s) set.add(c)
+    return set
+  }
+  const ga = grams(A)
+  const gb = grams(B)
+  let inter = 0
+  for (const g of ga) if (gb.has(g)) inter++
+  const union = ga.size + gb.size - inter
+  return union === 0 ? 0 : inter / union
+}
+
+/** 相似到这个程度就算「说法一致」—— 措辞不同、意思相同的句子通常在 0.5 以上 */
+const SAME_THRESHOLD = 0.5
+
 export function buildTermVariants(lib: Library, limit = 60): TermVariant[] {
   const map = new Map<string, TermDefinition[]>()
 
@@ -230,8 +265,10 @@ export function buildTermVariants(lib: Library, limit = 60): TermVariant[] {
   const out: TermVariant[] = []
   for (const [term, defs] of map) {
     if (defs.length < 2) continue
+    // 任意两家的说法都要够像，才算「表述一致」。
+    // 原来用字面包含判断，会把「八字之骨干」和「八字骨干」判成不同 —— 只差一个虚词。
     const consistent = defs.every((d) =>
-      defs.every((e) => d.def === e.def || d.def.includes(e.def) || e.def.includes(d.def)),
+      defs.every((e) => defSimilarity(d.def, e.def) >= SAME_THRESHOLD),
     )
     out.push({ term, defs, bookCount: defs.length, consistent })
   }
