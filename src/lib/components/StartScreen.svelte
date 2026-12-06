@@ -128,14 +128,14 @@
     font-weight: 600;
     letter-spacing: 0.2em;
     margin: 0 0 12px;
-    color: #f4efe6;
+    color: var(--fg);
     text-indent: 0.2em;
     animation: rise 0.5s 0.18s ease-out both;
   }
   .sub {
     font-family: var(--font-doc);
     font-size: 12.5px;
-    color: #b6ae9f;
+    color: var(--fg-faint);
     letter-spacing: 0.08em;
     margin: 0 0 22px;
     animation: rise 0.5s 0.26s ease-out both;

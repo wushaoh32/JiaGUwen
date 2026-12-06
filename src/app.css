@@ -48,29 +48,41 @@
 }
 
 :root.light {
-  --bg: #f7f3ea;
-  --bg-2: #fffdf8;
-  --bg-3: #ffffff;
-  --bg-hover: #f2ece0;
-  --fg: #2b251d;
-  --fg-dim: #6b6357;
-  --fg-faint: #9e9688;
-  --line: #e0d7c6;
-  --line-soft: #eee8da;
+  --bg: #f6f2e8;          /* 宣纸底色：暖白，不是冷白 */
+  --bg-2: #fffdf7;        /* 面板 */
+  --bg-3: #ffffff;        /* 卡片：纯白才「立」得起来 */
+  --bg-hover: #f1ebdd;
+  --fg: #1c1914;          /* 墨色：足够黑，字才锐利 */
+  --fg-dim: #47413a;
+  --fg-faint: #867e70;
+  --line: #ddd3bf;
+  --line-soft: #ece6d7;
 
-  --zhu: #ad4a37;
-  --zhu-dim: #8e3a2a;
-  --zhu-glow: rgba(173, 74, 55, 0.1);
-  --jin: #a8863c;
-  --qing: #527a94;
+  --zhu: #a63d2a;         /* 朱：浅底上要有分量，不能用淡红 */
+  --zhu-dim: #8a3122;
+  --zhu-glow: rgba(166, 61, 42, 0.1);
+  --jin: #9d7a2e;
+  --qing: #46687e;
 
-  --mark-bg: #f4d99c;
-  --mark-fg: #2b251d;
+  --mark-bg: #f7dfa4;     /* 荧光笔的暖黄 */
+  --mark-fg: #221c14;
   --mark-cur: #eda83f;
-  --sel-bg: #f5e7d3;
-  --warn-bg: #fcf3e9;
-  --warn-fg: #8a4c30;
-  --warn-line: #dbab7c;
+  --sel-bg: #f4e8d2;
+  --warn-bg: #fdf3e9;
+  --warn-fg: #86492c;
+  --warn-line: #dfae7f;
+}
+
+/* 浅色下：暗色纸纹叠上去会发脏，换成纯 CSS 的极淡纤维 */
+:root.light body::before {
+  display: none;
+}
+:root.light body {
+  background:
+    repeating-linear-gradient(92deg, rgba(120, 100, 70, 0.014) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(2deg, rgba(120, 100, 70, 0.010) 0 1px, transparent 1px 6px),
+    radial-gradient(ellipse 120% 70% at 50% 0%, #fdfaf2 0%, #f6f2e8 55%, #efeade 100%);
+  background-attachment: fixed;
 }
 
 * {

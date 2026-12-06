@@ -25,7 +25,7 @@ class AppState {
   sidebarOpen = $state(true)
   /** 正在阅读的书下标；-1 表示不在阅读模式 */
   readBook = $state(-1)
-  light = $state(false)
+  light = $state(true)
   pinned = $state<Hit[]>([])
   toast = $state('')
   /** 划词浮层：选中的词与屏幕坐标 */
