@@ -51,11 +51,29 @@ export function removeExcerpt(index: number): void {
   saveExcerpts(list)
 }
 
+/**
+ * 给某条摘录写批注。
+ * 用「书名 + 页码」定位（和 toggleExcerpt 一致），换文件夹后下标会变。
+ */
+export function updateNote(book: string, page: number, note: string): void {
+  const list = loadExcerpts()
+  const i = list.findIndex((x) => x.book === book && x.page === page)
+  if (i < 0) return
+  const clean = note.trim()
+  if (clean) list[i].note = clean
+  else delete list[i].note
+  saveExcerpts(list)
+}
+
 export function exportMarkdown(list: Excerpt[]): string {
   return (
     '# 摘录本\n\n' +
     list
-      .map((x) => `> ${x.text.replace(/\n/g, ' ')}\n\n—— 《${x.book}》第 ${x.page} 页\n`)
+      .map((x) => {
+        const quote = `> ${x.text.replace(/\n/g, ' ')}`
+        const note = x.note ? `\n\n**批注**：${x.note}` : ''
+        return `${quote}${note}\n\n—— 《${x.book}》第 ${x.page} 页\n`
+      })
       .join('\n')
   )
 }

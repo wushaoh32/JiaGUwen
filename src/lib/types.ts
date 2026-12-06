@@ -53,7 +53,10 @@ export interface Segment {
 export interface Excerpt {
   book: string
   page: number
+  /** 原文 */
   text: string
+  /** 我的批注 —— 读的时候脑子里那句话，往往比原文更值钱 */
+  note?: string
   ts: number
 }
 
