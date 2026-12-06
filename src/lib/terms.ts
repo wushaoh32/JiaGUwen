@@ -17,6 +17,14 @@ const NOISE = new Set(
   ).split(/\s+/),
 )
 
+
+/** 真书里定义句前常有评注标记：「徐注：」「原文：」「按：」「此谓」……不剥掉就匹配不上 */
+const LEAD_IN = /^(?:[\u4e00-\u9fa5]{0,3}(?:注|按|案|云|谓|曰|文|解|疏|笺)|编者|原文|原文云|案语)?\s*[：:]\s*/
+
+function stripLeadIn(s: string): string {
+  return s.replace(LEAD_IN, '').trim()
+}
+
 /**
  * 从全库提取「术语 → 定义」。
  * 只认三种明确句式，宁可漏，不要误：
@@ -33,20 +41,20 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
     const chunks = pg.t.split(/[。；;！!？?\n]/)
 
     for (const raw of chunks) {
-      const s = raw.trim()
+      const s = stripLeadIn(raw.trim())
       if (s.length < 6 || s.length > 90) continue
 
       let term = ''
       let def = ''
 
-      const m1 = s.match(/^(?:所谓|所謂)?([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{5,70}?)(?:也|矣)?$/)
-      const m2 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
+      const m1 = s.match(/(?:^|[，,；;])\s*(?:所谓|所謂)?([\u4e00-\u9fa5]{1,5})者[，,]?\s*(.{3,70}?)(?:也|矣)?$/)
+      const m2 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
       // 「X者，乃……也」：文言里很常见，等于「X者，就是……」
-      const m3 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*乃(.{5,60}?)(?:也|矣)?$/)
+      const m3 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*乃(.{5,60}?)(?:也|矣)?$/)
       // 「X者，Y之谓也」：倒装定义，「Y 说的就是 X」
-      const m4 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{3,50}?)之谓也$/)
+      const m4 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*(.{3,50}?)之谓也$/)
       // 「X者，盖……也」：推测式定义
-      const m5 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*盖(.{5,55}?)(?:也|矣)?$/)
+      const m5 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*盖(.{5,55}?)(?:也|矣)?$/)
 
       // 顺序要紧：m1 极宽松，会吞掉下面所有模式，
       // 必须让更具体的「之谓也 / 谓 / 乃 / 盖」先匹配
@@ -70,8 +78,14 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
         continue
       }
 
+      // 定义句常以连词起头：「故用神者……」「然格局者……」，连词不是术语的一部分
+      term = term.replace(/^(?:[故是然則则此其而以及夫蓋盖惟唯且若]|所謂|所谓)+/, '').trim()
+      if (!term) continue
       if (NOISE.has(term)) continue
       if (/^[一是二三四五六七八九十]/.test(term)) continue // 「一者」「二者」这类
+      // 「日元强者抑之，日元弱者扶之」是条件句，不是定义 ——
+      // 真定义的释义是名词短语，不会挂一串分句
+      if ((def.match(/[，,]/g) ?? []).length >= 2) continue
       def = def.replace(/[也矣耳焉乎哉兮]$/, '').replace(/[，,]\s*$/, '').trim()
   // 走到 m1 兜底时，仍可能残留「乃 / 盖 / 所谓」这类虚词
   def = def.replace(/^(?:乃|蓋|盖|所謂|所谓)/, '').trim()
@@ -160,16 +174,17 @@ export interface TermVariant {
 }
 
 /** 解析一句，若是定义句就返回术语与释义；否则 null。逻辑与 extractTerms 保持一致 */
-function parseDefSentence(s: string): { term: string; def: string } | null {
+function parseDefSentence(raw: string): { term: string; def: string } | null {
+  const s = stripLeadIn(raw)
   if (s.length < 6 || s.length > 90) return null
 
   let term = ''
   let def = ''
-  const m1 = s.match(/^(?:所谓|所謂)?([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{5,70}?)(?:也|矣)?$/)
-  const m2 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
-  const m3 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*乃(.{5,60}?)(?:也|矣)?$/)
-  const m4 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*(.{3,50}?)之谓也$/)
-  const m5 = s.match(/^([\u4e00-\u9fa5]{2,5})者[，,]\s*盖(.{5,55}?)(?:也|矣)?$/)
+  const m1 = s.match(/(?:^|[，,；;])\s*(?:所谓|所謂)?([\u4e00-\u9fa5]{1,5})者[，,]?\s*(.{3,70}?)(?:也|矣)?$/)
+  const m2 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*谓(.{4,60})$/)
+  const m3 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*乃(.{5,60}?)(?:也|矣)?$/)
+  const m4 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*(.{3,50}?)之谓也$/)
+  const m5 = s.match(/(?:^|[，,；;])\s*([\u4e00-\u9fa5]{2,5})者[，,]?\s*盖(.{5,55}?)(?:也|矣)?$/)
 
   // 顺序要紧：m1 极宽松，会吞掉下面所有模式，
   // 必须让更具体的「之谓也 / 谓 / 乃 / 盖」先匹配，否则释义里会残留这些虚词
@@ -192,8 +207,11 @@ function parseDefSentence(s: string): { term: string; def: string } | null {
     return null
   }
 
+  term = term.replace(/^(?:[故是然則则此其而以及夫蓋盖惟唯且若]|所謂|所谓)+/, '').trim()
+  if (!term) return null
   if (NOISE.has(term)) return null
   if (/^[一是二三四五六七八九十]/.test(term)) return null
+  if ((def.match(/[，,]/g) ?? []).length >= 2) return null
   def = def.replace(/[也矣耳焉乎哉兮]$/, '').replace(/[，,]\s*$/, '').trim()
   // 走到 m1 兜底时，仍可能残留「乃 / 盖 / 所谓」这类虚词
   def = def.replace(/^(?:乃|蓋|盖|所謂|所谓)/, '').trim()
