@@ -16,10 +16,24 @@ export interface CooccurItem {
   count: number
 }
 
-export function findCooccurring(hits: Hit[], terms: string[], limit = 14): CooccurItem[] {
+/** 已知术语白名单（来自术语表）。给了它，就只统计这些词 —— 概念必须是「有定义的」 */
+export function findCooccurring(
+  hits: Hit[],
+  terms: string[],
+  limit = 14,
+  known?: Set<string>,
+): CooccurItem[] {
   if (hits.length < 3) return []
 
   const cnt = new Map<string, number>()
+  /**
+   * 每个二字组的「前缀集合」。
+   * 逐字滑窗必然切出跨词碎片（「用神既主月令」→ 神既、既主、主月）。
+   * 碎片的判据是**前缀固定**：「神既」前面永远是「用」。
+   * （只看后缀不行——「神既主」「神既为」「神既成」后缀在变，仍是碎片）
+   * 真词前缀多样：「月令」有「看月令」「为月令」「所月令」……
+   */
+  const pre = new Map<string, Set<string>>()
   let budget = 1600 // 命中太多时截断，保证响应速度
   const termSet = new Set(terms)
 
@@ -35,7 +49,17 @@ export function findCooccurring(hits: Hit[], terms: string[], limit = 14): Coocc
           if (!/^[\u4e00-\u9fa5]{2}$/.test(g)) continue
           if (STOP.has(g[0]) || STOP.has(g[1])) continue
           if (termSet.has(g)) continue
+          // 有白名单时只认白名单：宁可少给几个，也不能把「神如」「神亦」这类
+          // 跨词碎片当成概念摆出来
+          if (known && known.size > 0 && !known.has(g)) continue
           cnt.set(g, (cnt.get(g) ?? 0) + 1)
+          const p1 = seg[k - 1] ?? '^'
+          let ps = pre.get(g)
+          if (!ps) {
+            ps = new Set()
+            pre.set(g, ps)
+          }
+          ps.add(p1)
         }
         p += term.length
       }
@@ -44,7 +68,7 @@ export function findCooccurring(hits: Hit[], terms: string[], limit = 14): Coocc
 
   const minCount = Math.max(3, Math.round(hits.length * 0.06))
   return [...cnt.entries()]
-    .filter(([, n]) => n >= minCount)
+    .filter(([w, n]) => n >= minCount && (pre.get(w)?.size ?? 0) >= 2)
     .map(([word, count]) => ({ word, count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, limit)

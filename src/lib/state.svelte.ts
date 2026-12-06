@@ -132,7 +132,9 @@ class AppState {
     this.elapsed = performance.now() - t0
     this.hits = hits
     this.dist = aggregateByBook(hits)
-    this.cooc = findCooccurring(hits, q.terms)
+    // 术语表可能还没建（首次检索时懒加载），建好后再算一次更准
+    const idx = this.ensureTermIndex()
+    this.cooc = findCooccurring(hits, q.terms, 14, new Set(idx.keys()))
     if (hits.length) pushQuery(this.query.trim())
   }
 
