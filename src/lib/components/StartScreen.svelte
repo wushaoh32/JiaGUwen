@@ -98,11 +98,11 @@
     border: 2px solid var(--zhu);
     border-radius: 8px;
     transform: rotate(-3deg);
-    /* 暗底不用投影表达厚度，靠内发光 + 描边 */
+    /* 之前那圈 inset 红光会把整页染成闷红，去掉；
+       只留一道极窄的外描边，让印面边缘锐利 */
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      inset 0 0 26px var(--zhu-glow),
-      0 0 0 4px rgba(194, 90, 72, 0.05);
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 1px 2px rgba(0, 0, 0, 0.6);
   }
 
   /* 朱印盖下的那一下：大了再收，略带回弹 */
@@ -128,14 +128,14 @@
     font-weight: 600;
     letter-spacing: 0.2em;
     margin: 0 0 12px;
-    color: var(--fg);
+    color: #f4efe6;
     text-indent: 0.2em;
     animation: rise 0.5s 0.18s ease-out both;
   }
   .sub {
     font-family: var(--font-doc);
     font-size: 12.5px;
-    color: var(--fg-faint);
+    color: #b6ae9f;
     letter-spacing: 0.08em;
     margin: 0 0 22px;
     animation: rise 0.5s 0.26s ease-out both;

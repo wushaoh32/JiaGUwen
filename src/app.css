@@ -16,9 +16,9 @@
   --bg-2: #221f1c;        /* 纸面：比底明显亮一档 */
   --bg-3: #2c2925;        /* 卡片：再亮一档 */
   --bg-hover: #322f2a;
-  --fg: #d6d0c2;          /* 宣纸，比纯白柔，暗底不渗色 */
-  --fg-dim: #a8a196;
-  --fg-faint: #7f786d;
+  --fg: #ece6d9;          /* 主文字提亮：要让字「立起来」，不是浮在雾里 */
+  --fg-dim: #bdb5a7;
+  --fg-faint: #8d8579;
   --line: #3a352e;
   --line-soft: #2e2a25;
 
@@ -91,7 +91,7 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.022;
+  opacity: 0.011;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -100,7 +100,19 @@ body::after {
 }
 
 body {
-  background: var(--bg);
+  /* 纯色是「平」的根源：眼睛没有落脚点。
+     中心留一点光、四周压暗，画面立刻有了纵深。 */
+  /* 三层叠出「透气感」：
+     1) 顶部一层极淡暖光 —— 像光从上漫下来
+     2) 中心亮、四周暗 —— 焦点
+     3) 底噪 —— 质感，不是糊 */
+  background:
+    /* 一层极淡的横竖纤维，模拟宣纸——纯渐变永远像塑料 */
+    repeating-linear-gradient(92deg, rgba(255, 242, 220, 0.014) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(2deg, rgba(255, 242, 220, 0.010) 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse 130% 55% at 50% -12%, rgba(255, 246, 228, 0.09) 0%, transparent 64%),
+    radial-gradient(ellipse 82% 56% at 50% 31%, #3a342c 0%, #262119 46%, #191510 100%);
+  background-attachment: fixed;
   color: var(--fg);
   font: 13px/1.6 var(--font-ui);
   overflow: hidden;
