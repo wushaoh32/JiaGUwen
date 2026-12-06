@@ -23,6 +23,8 @@ class AppState {
   excerptCount = $state(loadExcerpts().length)
   modal = $state<ModalKind>('none')
   sidebarOpen = $state(true)
+  /** 正在阅读的书下标；-1 表示不在阅读模式 */
+  readBook = $state(-1)
   light = $state(false)
   pinned = $state<Hit[]>([])
   toast = $state('')

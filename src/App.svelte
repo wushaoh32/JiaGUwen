@@ -25,6 +25,7 @@
   import Thread from './lib/components/Thread.svelte'
   import KeyPoints from './lib/components/KeyPoints.svelte'
   import FirstTip from './lib/components/FirstTip.svelte'
+  import Reader from './lib/components/Reader.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -135,7 +136,7 @@
     if (!text || text.length > 24 || /^[\s\p{P}]+$/u.test(text)) return
     const anchor = sel.anchorNode as HTMLElement | null
     const holder = anchor?.nodeType === 1 ? anchor : anchor?.parentElement
-    if (!holder || !holder.closest('.full')) return
+    if (!holder || !holder.closest('.full, .rt')) return
     const card = holder.closest('.hit') as HTMLElement | null
     const rect = sel.getRangeAt(0).getBoundingClientRect()
     app.ensureTermIndex()   // 首次会扫一遍全书，之后走缓存
@@ -177,39 +178,38 @@
     <main>
       <SearchBar />
       <div class="list">
-        <FirstTip />
-        <KeyPoints />
-        <Distribution />
-        <Thread />
-        {#if !app.query}
-          <div class="empty">
-            <div class="eh">输入关键词开始检索</div>
-            <div class="ehint">试试这些：</div>
-            <div class="echips">
-              {#each ['用神', '相神', '格局', '调候', '日主'] as w (w)}
-                <button onclick={() => { app.query = w; app.runSearch() }}>{w}</button>
-              {/each}
-            </div>
-            <div class="syntax">
-              语法：<b>空格</b> 同时包含 · <b>"短语"</b> 精确 · <b>-词</b> 排除 · <b>书:名</b> 限定书目
-            </div>
-          </div>
-        {:else if !app.hits.length}
-          <div class="empty">
-            <div class="eh">没有找到「{app.query}」</div>
-            <div class="ehint">可能是：字形不同（OCR 出来的异体字）、或这个词确实不在这几本书里</div>
-            <div class="echips">
-              {#each app.query.split(/\s+/).slice(0, 3) as w (w)}
-                <button onclick={() => { app.query = w.replace(/^-|书:/g, ''); app.runSearch() }}>只搜「{w}</button>
-              {/each}
-            </div>
-          </div>
+        {#if app.readBook >= 0}
+          <Reader />
         {:else}
-          {#each app.hits.slice(0, LIMIT) as h, i (h.b + ':' + h.p)}
-            <ResultItem hit={h} index={i} />
-          {/each}
-          {#if app.hits.length > LIMIT}
-            <div class="more">…还有 {app.hits.length - LIMIT} 页，请加长关键词缩小范围</div>
+          <FirstTip />
+          <KeyPoints />
+          <Distribution />
+          <Thread />
+          {#if !app.query}
+            <div class="empty">
+              <div class="eh">输入关键词开始检索</div>
+              <div class="ehint">试试这些：</div>
+              <div class="echips">
+                {#each ['用神', '相神', '格局', '调候', '日主'] as w (w)}
+                  <button onclick={() => { app.query = w; app.runSearch() }}>{w}</button>
+                {/each}
+              </div>
+              <div class="syntax">
+                语法：<b>空格</b> 同时包含 · <b>"短语"</b> 精确 · <b>-词</b> 排除 · <b>书:名</b> 限定书目
+              </div>
+            </div>
+          {:else if !app.hits.length}
+            <div class="empty">
+              <div class="eh">没有找到「{app.query}」</div>
+              <div class="ehint">可能是：字形不同（OCR 出来的异体字）、或这个词确实不在这几本书里</div>
+            </div>
+          {:else}
+            {#each app.hits.slice(0, LIMIT) as h, i (h.b + ':' + h.p)}
+              <ResultItem hit={h} index={i} />
+            {/each}
+            {#if app.hits.length > LIMIT}
+              <div class="more">…还有 {app.hits.length - LIMIT} 页，请加长关键词缩小范围</div>
+            {/if}
           {/if}
         {/if}
       </div>

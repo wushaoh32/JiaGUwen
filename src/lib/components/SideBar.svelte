@@ -43,12 +43,13 @@
         <div class="hd"><span>书库</span><em>{app.lib.books.length} 种</em></div>
         <ul>
           {#each app.lib.books as bk, i (i)}
-            <li>
-              <button class="row" class:off={!app.active.has(i)} onclick={() => app.toggleBook(i)}>
+            <li class="rowwrap">
+              <button class="row" class:off={!app.active.has(i)} onclick={() => app.toggleBook(i)} ondblclick={() => { app.readBook = i; app.query = '' }} title="点一下筛选 · 双击从头读">
                 <span class="dot" class:on={app.active.has(i)}></span>
                 <span class="nm" title={bk.name}>{bk.name}</span>
                 {#if hitCount(i) > 0}<span class="cnt">{hitCount(i)}</span>{/if}
               </button>
+              <button class="readbtn" title="从头读这本书" onclick={() => { app.readBook = i; app.query = '' }}>读</button>
             </li>
           {/each}
         </ul>
@@ -197,6 +198,31 @@
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  /* 一行里放「筛选」和「读」两个动作：点书名是筛，点「读」是进阅读模式 */
+  /* row 占满整行，按钮若参与排布会被挤出容器；改成绝对定位浮在行内右侧 */
+  .rowwrap {
+    position: relative;
+  }
+  .readbtn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 9.5px;
+    color: var(--fg-faint);
+    opacity: 0.45;
+    transition: 0.13s;
+  }
+  .rowwrap:hover .readbtn {
+    opacity: 1;
+  }
+  .readbtn:hover {
+    color: var(--zhu);
+    background: rgba(194, 90, 72, 0.12);
+    opacity: 1;
   }
   .row {
     display: flex;

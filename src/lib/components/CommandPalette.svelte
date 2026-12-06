@@ -23,6 +23,11 @@
     { label: '术语表（自动提取定义）', hint: '视图', run: () => (app.modal = 'terms') },
     { label: '术语谱系（先学哪个）', hint: '视图', run: () => (app.modal = 'termgraph') },
     { label: '同词异解（各家定义对比）', hint: '视图', run: () => (app.modal = 'variants') },
+    ...(app.lib?.books ?? []).map((b, i) => ({
+      label: `从头读《${b.name}》`,
+      hint: '阅读',
+      run: () => { app.readBook = i; app.query = '' },
+    })),
     { label: '重文检测（跨书重复段落）', hint: '视图', run: () => (app.modal = 'dups') },
     { label: '并排对照', hint: '视图', run: () => (app.modal = 'compare') },
     { label: '导出文本（单本 / 全库）', hint: '编辑', run: () => (app.modal = 'export') },
