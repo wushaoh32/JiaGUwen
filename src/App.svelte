@@ -22,6 +22,8 @@
   import FailedList from './lib/components/FailedList.svelte'
   import TermVariants from './lib/components/TermVariants.svelte'
   import Distribution from './lib/components/Distribution.svelte'
+  import Thread from './lib/components/Thread.svelte'
+  import KeyPoints from './lib/components/KeyPoints.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -174,7 +176,9 @@
     <main>
       <SearchBar />
       <div class="list">
+        <KeyPoints />
         <Distribution />
+        <Thread />
         {#if !app.query}
           <div class="empty">输入关键词开始检索</div>
         {:else if !app.hits.length}
