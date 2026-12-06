@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from '../state.svelte'
+  import { sampleLibrary } from '../sample'
   import { loadRecent } from '../storage'
 
   let { onPick }: { onPick: (files: FileList) => void } = $props()
@@ -30,6 +31,11 @@
       <span>选择书库文件夹</span>
       <input type="file" webkitdirectory multiple onchange={changed} />
     </label>
+
+    <button class="sample" onclick={() => { app.setLibrary(sampleLibrary()); app.query = '用神'; app.runSearch() }}>
+      先用示例试试
+      <em>3 本古籍节选，免下载、免准备</em>
+    </button>
 
     <div class="tip">完全离线 · 不上传 · 索引存在本机</div>
 
@@ -186,6 +192,30 @@
     transition: 0.16s;
     background: rgba(209, 85, 63, 0.06);
     animation: rise 0.5s 0.34s ease-out both;
+  }
+  .sample {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    margin-top: 14px;
+    padding: 7px 16px;
+    border-radius: 5px;
+    border: 1px dashed var(--line);
+    color: var(--fg-faint);
+    font-size: 12px;
+    animation: rise 0.5s 0.42s ease-out both;
+    transition: 0.14s;
+  }
+  .sample em {
+    font-style: normal;
+    font-size: 10px;
+    opacity: 0.75;
+  }
+  .sample:hover {
+    border-color: var(--zhu-dim);
+    color: var(--zhu);
+    border-style: solid;
   }
   .pick:hover {
     background: var(--zhu);
