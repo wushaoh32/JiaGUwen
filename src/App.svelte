@@ -24,6 +24,7 @@
   import Distribution from './lib/components/Distribution.svelte'
   import Thread from './lib/components/Thread.svelte'
   import KeyPoints from './lib/components/KeyPoints.svelte'
+  import FirstTip from './lib/components/FirstTip.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -176,13 +177,33 @@
     <main>
       <SearchBar />
       <div class="list">
+        <FirstTip />
         <KeyPoints />
         <Distribution />
         <Thread />
         {#if !app.query}
-          <div class="empty">输入关键词开始检索</div>
+          <div class="empty">
+            <div class="eh">输入关键词开始检索</div>
+            <div class="ehint">试试这些：</div>
+            <div class="echips">
+              {#each ['用神', '相神', '格局', '调候', '日主'] as w (w)}
+                <button onclick={() => { app.query = w; app.runSearch() }}>{w}</button>
+              {/each}
+            </div>
+            <div class="syntax">
+              语法：<b>空格</b> 同时包含 · <b>"短语"</b> 精确 · <b>-词</b> 排除 · <b>书:名</b> 限定书目
+            </div>
+          </div>
         {:else if !app.hits.length}
-          <div class="empty">没有找到匹配的内容</div>
+          <div class="empty">
+            <div class="eh">没有找到「{app.query}」</div>
+            <div class="ehint">可能是：字形不同（OCR 出来的异体字）、或这个词确实不在这几本书里</div>
+            <div class="echips">
+              {#each app.query.split(/\s+/).slice(0, 3) as w (w)}
+                <button onclick={() => { app.query = w.replace(/^-|书:/g, ''); app.runSearch() }}>只搜「{w}</button>
+              {/each}
+            </div>
+          </div>
         {:else}
           {#each app.hits.slice(0, LIMIT) as h, i (h.b + ':' + h.p)}
             <ResultItem hit={h} index={i} />
@@ -354,6 +375,44 @@
     max-width: var(--read-w);
     margin-left: auto;
     margin-right: auto;
+  }
+  .eh {
+    font-size: 13px;
+    color: var(--fg-dim);
+    margin-bottom: 10px;
+  }
+  .ehint {
+    font-size: 11px;
+    color: var(--fg-faint);
+    margin-bottom: 8px;
+  }
+  .echips {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .echips button {
+    padding: 3px 11px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--font-doc);
+    font-size: 12px;
+    color: var(--fg-dim);
+  }
+  .echips button:hover {
+    border-color: var(--zhu-dim);
+    color: var(--zhu);
+    background: rgba(194, 90, 72, 0.07);
+  }
+  .syntax {
+    font-size: 10.5px;
+    color: var(--fg-faint);
+  }
+  .syntax b {
+    color: var(--fg-dim);
+    font-weight: 500;
   }
   .empty {
     padding: 70px 24px;
