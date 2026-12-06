@@ -12,6 +12,9 @@
   let fullEl = $state<HTMLElement | null>(null)
   let canvasEl = $state<HTMLCanvasElement | null>(null)
   let showCanvas = $state(false)
+  let pdfPage = $state(1)
+  let totalPages = $state(0)
+  let zoom = $state(1)
   let rendering = $state(false)
   let errMsg = $state('')
   let starred = $state(false)
@@ -90,29 +93,76 @@
     window.speechSynthesis.speak(u)
   }
 
-  /**
-   * 在浏览器自带的 PDF 阅读器里打开这一页。
-   * 能进索引的都是文字版 PDF，用户要的是「这一页在书里的位置」，
-   * 而不是把它渲染成一张不能选中、不能搜的图片。
-   */
-  function openInPdf(e: MouseEvent) {
+  /** 打开/收起原页 */
+  function togglePdf(e: MouseEvent) {
     e.stopPropagation()
+    if (showCanvas) {
+      showCanvas = false
+      return
+    }
+    pdfPage = hit.p
+    openOriginal()
+  }
+
+  async function openOriginal() {
+    showCanvas = true
+    await renderAt(pdfPage)
+  }
+
+  /** 渲染指定页 —— 能翻页才算「看原 PDF」，只给一张死图等于没给 */
+  async function renderAt(p: number) {
     const f = app.fileMap.get(hit.b)
     if (!f) {
-      errMsg = '这是缓存的索引，原文件已不在内存。重新选一次文件夹即可打开原 PDF。'
+      errMsg = '这是缓存的索引，原文件已不在内存。重新选一次文件夹即可看原 PDF。'
       return
     }
-    const url = URL.createObjectURL(f)
-    const target = url + '#page=' + hit.p + '&zoom=120'
-    const w = window.open(target, '_blank')
-    if (!w) {
-      errMsg = '浏览器拦截了新标签页，请允许本站弹窗后重试'
-      URL.revokeObjectURL(url)
+    errMsg = ''
+    rendering = true
+    await tick()
+    if (!canvasEl) {
+      rendering = false
       return
     }
-    // PDF 还在读，过早 revoke 会白屏
-    setTimeout(() => URL.revokeObjectURL(url), 90_000)
+    const cv = canvasEl
+    try {
+      const pdfjs = getPdfjs()
+      let doc = docCache.get(hit.b)
+      if (!doc) {
+        const buf = await f.arrayBuffer()
+        doc = await pdfjs.getDocument(getDocumentOptions(new Uint8Array(buf)) as never).promise
+        if (docCache.size >= 3) {
+          const k = docCache.keys().next().value as number
+          try {
+            await docCache.get(k).destroy()
+          } catch {}
+          docCache.delete(k)
+        }
+        docCache.set(hit.b, doc)
+      }
+      totalPages = doc.numPages
+      const target = Math.min(Math.max(1, p), doc.numPages)
+      pdfPage = target
+      const page = await doc.getPage(target)
+      const w0 = page.getViewport({ scale: 1 }).width
+      const base = Math.min(2, Math.min(window.innerWidth - 360, 820) / w0)
+      const vp = page.getViewport({ scale: base * zoom })
+      cv.width = vp.width
+      cv.height = vp.height
+      await page.render({ canvasContext: cv.getContext('2d')!, viewport: vp }).promise
+    } catch (e2) {
+      errMsg = '渲染失败：' + (e2 as Error).message
+    } finally {
+      rendering = false
+    }
   }
+
+  function step(d: number) {
+    renderAt(pdfPage + d)
+  }
+
+  $effect(() => () => {
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl.split('#')[0])
+  })
 
   const docCache = new Map<number, any>()
 
@@ -205,16 +255,29 @@
     <pre class="full" bind:this={fullEl}>{#each segs as s}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}</pre>
     <div class="foot">
       <span>本页到此为止 · 共 {hit.t.length} 字</span>
-      <button class="link" onclick={openInPdf} title="在新标签页打开原 PDF 并跳到这一页；若浏览器未自动跳转，请手动翻到第 {hit.p} 页">在 PDF 里打开第 {hit.p} 页 ↗</button>
+      <button class="link" onclick={togglePdf} title="在页面内打开原 PDF，可翻页、可缩放">{showCanvas ? '收起原页' : '看原页 · 第 ' + hit.p + ' 页'}</button>
     </div>
     {#if showCanvas}
       <div class="cvwrap">
         {#if errMsg}
           <div class="err">{errMsg}</div>
-        {:else if rendering}
-          <div class="err">正在渲染…</div>
+        {:else}
+          <div class="cvbar">
+            <button class="cvbtn" onclick={() => step(-1)} disabled={pdfPage <= 1}>‹ 上一页</button>
+            <span class="cvpg">
+              <b>{pdfPage}</b> / {totalPages || '…'}
+            </span>
+            <button class="cvbtn" onclick={() => step(1)} disabled={totalPages > 0 && pdfPage >= totalPages}>下一页 ›</button>
+            <span class="sp"></span>
+            <button class="cvbtn" onclick={() => { zoom = Math.max(0.6, zoom - 0.2); renderAt(pdfPage) }}>−</button>
+            <span class="cvz">{Math.round(zoom * 100)}%</span>
+            <button class="cvbtn" onclick={() => { zoom = Math.min(3, zoom + 0.2); renderAt(pdfPage) }}>＋</button>
+          </div>
+          {#if rendering}<div class="err">正在渲染…</div>{/if}
+          <div class="cvscroll">
+            <canvas bind:this={canvasEl} style:display={rendering ? 'none' : 'block'}></canvas>
+          </div>
         {/if}
-        <canvas bind:this={canvasEl} style:display={errMsg || rendering ? 'none' : 'block'}></canvas>
       </div>
     {/if}
   {/if}
@@ -395,6 +458,54 @@
   .link:hover {
     color: var(--accent);
     border-bottom-color: var(--accent);
+  }
+  .cvbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--bg-2);
+    font-size: 11px;
+  }
+  .cvbtn {
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    color: var(--fg-dim);
+    font-size: 11px;
+  }
+  .cvbtn:hover:not(:disabled) {
+    border-color: var(--zhu-dim);
+    color: var(--zhu);
+  }
+  .cvbtn:disabled {
+    opacity: 0.35;
+  }
+  .cvpg {
+    font-family: var(--font-mono);
+    color: var(--fg-faint);
+  }
+  .cvpg b {
+    color: var(--zhu);
+  }
+  .sp {
+    flex: 1;
+  }
+  .cvz {
+    font-family: var(--font-mono);
+    color: var(--fg-faint);
+    min-width: 34px;
+    text-align: center;
+  }
+  .cvscroll {
+    max-height: 76vh;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
   }
   .cvwrap {
     margin-top: 10px;
