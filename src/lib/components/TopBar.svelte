@@ -1,10 +1,11 @@
 <script lang="ts">
   import { app } from '../state.svelte'
+  import BrandMark from './BrandMark.svelte'
 </script>
 
 <header class="bar">
   <div class="brand">
-    <span class="seal">典</span>
+    <span class="seal"><BrandMark size={19} weight={3.2} /></span>
     <div class="titles">
       <span class="name">{app.lib?.name ?? '典籍检索'}</span>
       <span class="sub">

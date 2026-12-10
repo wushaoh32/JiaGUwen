@@ -2,6 +2,7 @@
   import { app } from '../state.svelte'
   import { sampleLibrary } from '../sample'
   import { loadRecent } from '../storage'
+  import BrandMark from './BrandMark.svelte'
 
   let { onPick }: { onPick: (files: FileList) => void } = $props()
   let recent = $state(loadRecent())
@@ -14,7 +15,7 @@
 
 <div class="start">
   <div class="inner">
-    <div class="seal" aria-hidden="true">典</div>
+    <div class="seal" aria-hidden="true"><BrandMark size={42} weight={2.5} /></div>
 
     <h1>典籍检索</h1>
     <p class="sub">把一摞 PDF 变成能查、能背、能考的书库</p>
