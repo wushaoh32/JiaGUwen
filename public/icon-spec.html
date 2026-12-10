@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Tome 图标验收稿 · 朱印「典」</title>
+<title>Tome 图标验收稿 · 检索</title>
 <style>
-  :root{--paper:#f6f2e8;--ink:#1c1914;--zhu:#c9361b;--line:#ddd3bf}
+  :root{--paper:#f6f2e8;--ink:#1c1914;--zhu:#d33d1e;--line:#ddd3bf}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);
        font:14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;padding:40px 48px 64px}
@@ -12,7 +12,7 @@
   .sub{color:#867e70;font-size:13px;margin:0 0 32px}
   h2{font-size:12px;font-weight:700;letter-spacing:.16em;color:#867e70;
      margin:36px 0 14px;text-transform:uppercase}
-  .strip{display:flex;align-items:flex-end;gap:28px;padding:26px 28px;border-radius:10px;
+  .strip{display:flex;align-items:flex-end;gap:26px;padding:26px 28px;border-radius:10px;
          border:1px solid var(--line);background:#fffdf7}
   .strip.dark{background:#1b1b1b;border-color:#2a2a2a}
   .cell{text-align:center}
@@ -30,8 +30,8 @@
 </head>
 <body>
 
-<h1>图标验收稿 · 朱印「典」</h1>
-<p class="sub">朱底、白文、一个字。界面里那枚印是朱文，图标翻成白文——同一枚印的两种拓法。源文件 <code>public/favicon.svg</code></p>
+<h1>图标验收稿 · 检索本身</h1>
+<p class="sub">一个空心圆，三根线，三片叶。源文件 <code>public/favicon.svg</code></p>
 
 <h2>尺寸阶梯（宣纸底 #f6f2e8）</h2>
 <div class="strip">
@@ -40,7 +40,6 @@
   <div class="cell"><img src="favicon.svg" width="64"><div class="cap">64</div></div>
   <div class="cell"><img src="favicon.svg" width="48"><div class="cap">48</div></div>
   <div class="cell"><img src="favicon.svg" width="32"><div class="cap">32</div></div>
-  <div class="cell"><img src="favicon.svg" width="24"><div class="cap">24</div></div>
   <div class="cell"><img src="favicon.svg" width="16"><div class="cap">16</div></div>
 </div>
 
@@ -53,21 +52,28 @@
   <div class="cell"><img src="favicon.svg" width="16"><div class="cap">16</div></div>
 </div>
 
+<h2>读法</h2>
+<table>
+  <tr><td>空心圆</td><td>要找的那个词。空的，因为还没找到</td></tr>
+  <tr><td>三根线</td><td>通向不同书、不同页的线索</td></tr>
+  <tr><td>三片叶</td><td>命中的三处。长而带尖，不是三个圆点——圆点会读成「分享」按钮</td></tr>
+  <tr><td>不规则</td><td>三根枝长短、角度各不相同；完全对称就成了示意图</td></tr>
+</table>
+
 <h2>规格</h2>
 <table>
-  <tr><td>底色</td><td><span class="sw" style="background:#e04a2c"></span>#e04a2c → <span class="sw" style="background:#a2270f"></span>#a2270f，左上受光、右下入暗</td></tr>
-  <tr><td>字色</td><td><span class="sw" style="background:#fffdf6"></span>#fffdf6（纸白，不用纯白，避免与底色硬碰）</td></tr>
-  <tr><td>字形</td><td>宋体「典」，已转为矢量路径，不依赖系统字体</td></tr>
-  <tr><td>圆角</td><td>3.6 / 64，接近方印的硬边，不做圆角卡片</td></tr>
-  <tr><td>内边</td><td>0.9px 深朱描边，压住边缘，让印「立」得住</td></tr>
-  <tr><td>打包</td><td><code>tome.ico</code>：16/24/32/48/64/96/128/256 八档，带透明通道</td></tr>
-  <tr><td>内联</td><td><code>index.html</code> 里 base64 内联，<code>file://</code> 交付时不依赖外部文件</td></tr>
+  <tr><td>线宽</td><td>2.5 / 64，茎、环、叶同一套重量</td></tr>
+  <tr><td>朱色</td><td><span class="sw" style="background:#ea5b34"></span>#ea5b34 → <span class="sw" style="background:#b02c13"></span>#b02c13，左上受光、右下入暗</td></tr>
+  <tr><td>底卡</td><td><span class="sw" style="background:#ffffff"></span>#ffffff → #fcf8f0，圆角 14 / 64，一道极淡描边</td></tr>
+  <tr><td>包装</td><td><code>tome.ico</code>：16/24/32/48/64/96/128/256 八档，各自按目标像素原生渲染</td></tr>
+  <tr><td>小尺寸</td><td>16/24 单独用加粗补偿版（线宽 3.7），避免细线在低像素下断掉</td></tr>
+  <tr><td>内联</td><td><code>index.html</code> 里 base64 内联，<code>file://</code> 交付不依赖外部文件</td></tr>
 </table>
 
 <p class="note">
-<b>可读性边界</b>：256 看得到横竖撇捺，48/32 仍是一个字，<b>16px 退化为「红底白块」</b>——
-与知乎、汉典这类单字图标同一量级。单字图标的代价是极端尺寸下失去字形，
-换来的是任何尺寸下都不会被误认成别的 App。
+<b>可读性边界</b>：256/128 看得到空心环与叶尖，48/32 仍读得出「一搜三处」，
+<b>16px 退化为「一个环三根须」</b>——线描图标在极小尺寸的固有代价，
+换来的是任何尺寸都不会被误认成「书」或「放大镜」这类通用符号。
 </p>
 
 </body>
