@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<title>图标设计稿 · 朱印镂空册页</title>
+<title>图标设计稿 · 朱绳竹简</title>
 <style>
   * { box-sizing: border-box; }
   body { margin:0; padding:36px 40px 60px; font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif; background:#f6f2e8; color:#1c1914; }
@@ -15,38 +15,27 @@
   .cell .lb { font-size:9px; color:#a09889; margin-top:6px; font-family:ui-monospace,Consolas,monospace; }
   .big { display:flex; align-items:center; gap:30px; }
   .note { font-size:11px; color:#867e70; line-height:1.9; max-width:470px; }
-  .pair { display:flex; gap:0; margin:0 0 4px; }
-  .pair > div { width:300px; height:290px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
-  .pair .l { background:#f6f2e8; color:#1c1914; }
-  .pair .r { background:#1a1714; color:#ece6d9; }
-  .pair p { font-size:12px; margin:0; opacity:.65; }
 </style>
 </head>
 <body>
 
-<h1>定稿 · 朱印镂空册页</h1>
-<p class="sub">一枚朱印，书页是真挖空的。它不画书，它让背景替它画书。<br>
-浅色界面上书页是纸白，深色桌面上书页是暗色——同一枚图标，自己会变色。</p>
+<h1>定稿 · 朱绳竹简</h1>
+<p class="sub">三片白色竹简，被两道朱绳串成一册，占满蓝紫渐变方块。<br>
+竹简是典籍最本源的形态，也是「册」字的象形——主体大而简，不挑尺寸。</p>
 
 <div class="big">
   <img src="favicon.svg" width="240" height="240">
   <div class="note">
-    <b>一处镂空</b><br>
-    两页从朱印里整块挖掉，透出所在背景。不是画一本白色的书，是真的没有那一块。<br><br>
+    <b>主体大而简</b><br>
+    竹简占满方块，不像小图形缩在框中央。48/32px 读得出是「册」，16px 仍有形。<br><br>
     <b>一道渐变</b><br>
-    朱色从左上受光落到右下入暗，一束光走完全程；表面再覆一层极淡的反光。<br><br>
-    <b>一点个性</b><br>
-    书脊只在上下两端各留一截朱色，中间断开——像线装书露出的订线，也把两页连成一本书。
+    蓝到紫，左上受光落到右下，只用一个光源，别处不再堆高光。<br><br>
+    <b>一点朱色</b><br>
+    两道绳把竹简串起来，也点出「批注」的产品气质；朱色只此一处。
   </div>
 </div>
 
-<div class="sec">真镂空：同一图标，两种背景</div>
-<div class="pair">
-  <div class="l"><img src="favicon.svg" width="200" height="200"><p>浅色界面 · 书页呈纸白</p></div>
-  <div class="r"><img src="favicon.svg" width="200" height="200"><p>深色桌面 · 书页呈暗色</p></div>
-</div>
-
-<div class="sec">真实尺寸阶梯（16px 起）</div>
+<div class="sec">真实尺寸阶梯</div>
 <div class="flex">
   <div class="cell"><img src="favicon.svg" width="96" height="96"><div class="lb">96</div></div>
   <div class="cell"><img src="favicon.svg" width="64" height="64"><div class="lb">64</div></div>
@@ -56,22 +45,23 @@
   <div class="cell"><img src="favicon.svg" width="16" height="16"><div class="lb">16</div></div>
 </div>
 
-<div class="sec">放回它真正会出现的地方</div>
+<div class="sec">放在米黄壁纸上（真实使用环境）</div>
+<div style="background:linear-gradient(120deg,#efe6d5,#f5efe4 45%,#dcd4c6);padding:22px 24px;border-radius:10px;display:inline-block">
+  <div class="flex">
+    <div class="cell"><img src="favicon.svg" width="64" height="64"><div class="lb">64</div></div>
+    <div class="cell"><img src="favicon.svg" width="48" height="48"><div class="lb">48</div></div>
+    <div class="cell"><img src="favicon.svg" width="32" height="32"><div class="lb">32</div></div>
+    <div class="cell"><img src="favicon.svg" width="16" height="16"><div class="lb">16</div></div>
+  </div>
+</div>
+
+<div class="sec">回到它真正会出现的地方</div>
 <div class="flex">
   <div style="background:#dee1e6;padding:10px 14px;border-radius:8px;display:flex;align-items:center;gap:9px">
     <img src="favicon.svg" width="16" height="16"><span style="font:12px/1 'Microsoft YaHei';color:#3c4043;">典籍检索</span>
   </div>
   <div style="background:#292a2d;padding:10px 14px;border-radius:8px;display:flex;align-items:center;gap:9px">
     <img src="favicon.svg" width="16" height="16"><span style="font:12px/1 'Microsoft YaHei';color:#e8eaed;">典籍检索</span>
-  </div>
-</div>
-
-<div class="sec">深底压力测试（会不会被背景吃掉）</div>
-<div style="background:#1a1714;padding:22px 24px;border-radius:10px;display:inline-block">
-  <div class="flex">
-    <div class="cell"><img src="favicon.svg" width="48" height="48"><div class="lb" style="color:#6f685d">48</div></div>
-    <div class="cell"><img src="favicon.svg" width="32" height="32"><div class="lb" style="color:#6f685d">32</div></div>
-    <div class="cell"><img src="favicon.svg" width="16" height="16"><div class="lb" style="color:#6f685d">16</div></div>
   </div>
 </div>
 
