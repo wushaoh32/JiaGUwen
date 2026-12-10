@@ -1,70 +1,74 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<title>图标设计稿 · 穿线文档</title>
+<meta charset="UTF-8">
+<title>Tome 图标验收稿 · 朱印「典」</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; padding:36px 40px 60px; font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif; background:#f6f2e8; color:#1c1914; }
-  h1 { font-size:16px; font-weight:600; margin:0 0 6px; }
-  .sub { font-size:12px; color:#867e70; margin:0 0 26px; line-height:1.9; }
-  .sec { font-size:11px; letter-spacing:.16em; color:#867e70; margin:26px 0 12px; padding-bottom:6px; border-bottom:1px solid #ddd3bf; }
-  .flex { display:flex; align-items:flex-end; gap:26px; flex-wrap:wrap; }
-  .cell { text-align:center; }
-  .cell img { display:block; }
-  .cell .lb { font-size:9px; color:#a09889; margin-top:6px; font-family:ui-monospace,Consolas,monospace; }
-  .big { display:flex; align-items:center; gap:30px; }
-  .note { font-size:11px; color:#867e70; line-height:1.9; max-width:470px; }
+  :root{--paper:#f6f2e8;--ink:#1c1914;--zhu:#c9361b;--line:#ddd3bf}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font:14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;padding:40px 48px 64px}
+  h1{font-size:22px;font-weight:700;letter-spacing:.06em;margin:0 0 6px}
+  .sub{color:#867e70;font-size:13px;margin:0 0 32px}
+  h2{font-size:12px;font-weight:700;letter-spacing:.16em;color:#867e70;
+     margin:36px 0 14px;text-transform:uppercase}
+  .strip{display:flex;align-items:flex-end;gap:28px;padding:26px 28px;border-radius:10px;
+         border:1px solid var(--line);background:#fffdf7}
+  .strip.dark{background:#1b1b1b;border-color:#2a2a2a}
+  .cell{text-align:center}
+  .cell img{display:block;margin:0 auto 8px}
+  .cap{font-size:10px;color:#867e70;letter-spacing:.06em}
+  .dark .cap{color:#8a8a8a}
+  table{border-collapse:collapse;font-size:13px;margin-top:4px}
+  td{padding:5px 16px 5px 0;vertical-align:top}
+  td:first-child{color:#867e70;white-space:nowrap}
+  code{font:12px/1.5 Consolas,monospace;background:#ece6d7;padding:1px 5px;border-radius:3px}
+  .note{margin-top:14px;font-size:13px;color:#47413a;max-width:64em}
+  .note b{color:var(--zhu)}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:6px}
 </style>
 </head>
 <body>
 
-<h1>定稿 · 穿线文档</h1>
-<p class="sub">一根朱线穿过一摞错开的文档，线上三个节点。<br>
-画的不是「书」，而是这软件真正做的事：把散落在多份 PDF 里的同一个词串起来。</p>
+<h1>图标验收稿 · 朱印「典」</h1>
+<p class="sub">朱底、白文、一个字。界面里那枚印是朱文，图标翻成白文——同一枚印的两种拓法。源文件 <code>public/favicon.svg</code></p>
 
-<div class="big">
-  <img src="favicon.svg" width="240" height="240">
-  <div class="note">
-    <b>画功能，不画物件</b><br>
-    三个节点就是三处命中，对应跨书检索、同词异解、共现网络。<br><br>
-    <b>一道渐变</b><br>
-    蓝，左上受光落到右下，只用一个光源，别处不再堆高光。<br><br>
-    <b>一点朱色</b><br>
-    只给那根线——线是整枚图标的语义中心，不是装饰。
-  </div>
+<h2>尺寸阶梯（宣纸底 #f6f2e8）</h2>
+<div class="strip">
+  <div class="cell"><img src="favicon.svg" width="256"><div class="cap">256</div></div>
+  <div class="cell"><img src="favicon.svg" width="128"><div class="cap">128</div></div>
+  <div class="cell"><img src="favicon.svg" width="64"><div class="cap">64</div></div>
+  <div class="cell"><img src="favicon.svg" width="48"><div class="cap">48</div></div>
+  <div class="cell"><img src="favicon.svg" width="32"><div class="cap">32</div></div>
+  <div class="cell"><img src="favicon.svg" width="24"><div class="cap">24</div></div>
+  <div class="cell"><img src="favicon.svg" width="16"><div class="cap">16</div></div>
 </div>
 
-<div class="sec">真实尺寸阶梯</div>
-<div class="flex">
-  <div class="cell"><img src="favicon.svg" width="128" height="128"><div class="lb">128</div></div>
-  <div class="cell"><img src="favicon.svg" width="96" height="96"><div class="lb">96</div></div>
-  <div class="cell"><img src="favicon.svg" width="64" height="64"><div class="lb">64</div></div>
-  <div class="cell"><img src="favicon.svg" width="48" height="48"><div class="lb">48</div></div>
-  <div class="cell"><img src="favicon.svg" width="32" height="32"><div class="lb">32</div></div>
-  <div class="cell"><img src="favicon.svg" width="24" height="24"><div class="lb">24</div></div>
-  <div class="cell"><img src="favicon.svg" width="16" height="16"><div class="lb">16</div></div>
+<h2>深色底（桌面 / 任务栏）</h2>
+<div class="strip dark">
+  <div class="cell"><img src="favicon.svg" width="128"><div class="cap">128</div></div>
+  <div class="cell"><img src="favicon.svg" width="64"><div class="cap">64</div></div>
+  <div class="cell"><img src="favicon.svg" width="48"><div class="cap">48</div></div>
+  <div class="cell"><img src="favicon.svg" width="32"><div class="cap">32</div></div>
+  <div class="cell"><img src="favicon.svg" width="16"><div class="cap">16</div></div>
 </div>
 
-<div class="sec">放在米黄壁纸上（真实使用环境）</div>
-<div style="background:linear-gradient(120deg,#efe6d5,#f5efe4 45%,#dcd4c6);padding:22px 24px;border-radius:10px;display:inline-block">
-  <div class="flex">
-    <div class="cell"><img src="favicon.svg" width="64" height="64"><div class="lb">64</div></div>
-    <div class="cell"><img src="favicon.svg" width="48" height="48"><div class="lb">48</div></div>
-    <div class="cell"><img src="favicon.svg" width="32" height="32"><div class="lb">32</div></div>
-    <div class="cell"><img src="favicon.svg" width="16" height="16"><div class="lb">16</div></div>
-  </div>
-</div>
+<h2>规格</h2>
+<table>
+  <tr><td>底色</td><td><span class="sw" style="background:#e04a2c"></span>#e04a2c → <span class="sw" style="background:#a2270f"></span>#a2270f，左上受光、右下入暗</td></tr>
+  <tr><td>字色</td><td><span class="sw" style="background:#fffdf6"></span>#fffdf6（纸白，不用纯白，避免与底色硬碰）</td></tr>
+  <tr><td>字形</td><td>宋体「典」，已转为矢量路径，不依赖系统字体</td></tr>
+  <tr><td>圆角</td><td>3.6 / 64，接近方印的硬边，不做圆角卡片</td></tr>
+  <tr><td>内边</td><td>0.9px 深朱描边，压住边缘，让印「立」得住</td></tr>
+  <tr><td>打包</td><td><code>tome.ico</code>：16/24/32/48/64/96/128/256 八档，带透明通道</td></tr>
+  <tr><td>内联</td><td><code>index.html</code> 里 base64 内联，<code>file://</code> 交付时不依赖外部文件</td></tr>
+</table>
 
-<div class="sec">回到它真正会出现的地方</div>
-<div class="flex">
-  <div style="background:#dee1e6;padding:10px 14px;border-radius:8px;display:flex;align-items:center;gap:9px">
-    <img src="favicon.svg" width="16" height="16"><span style="font:12px/1 'Microsoft YaHei';color:#3c4043;">通用文档检索</span>
-  </div>
-  <div style="background:#292a2d;padding:10px 14px;border-radius:8px;display:flex;align-items:center;gap:9px">
-    <img src="favicon.svg" width="16" height="16"><span style="font:12px/1 'Microsoft YaHei';color:#e8eaed;">通用文档检索</span>
-  </div>
-</div>
+<p class="note">
+<b>可读性边界</b>：256 看得到横竖撇捺，48/32 仍是一个字，<b>16px 退化为「红底白块」</b>——
+与知乎、汉典这类单字图标同一量级。单字图标的代价是极端尺寸下失去字形，
+换来的是任何尺寸下都不会被误认成别的 App。
+</p>
 
 </body>
 </html>
