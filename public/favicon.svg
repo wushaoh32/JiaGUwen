@@ -1,26 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <linearGradient id="card" x1="10" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fcf8f0"/>
-    </linearGradient>
-    <linearGradient id="zhu" x1="10" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ea5b34"/><stop offset=".5" stop-color="#d33d1e"/><stop offset="1" stop-color="#b02c13"/>
+    <linearGradient id="card" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0582f"/><stop offset=".45" stop-color="#d3361a"/><stop offset="1" stop-color="#a02810"/>
     </linearGradient>
   </defs>
-  <rect x="3.5" y="3.5" width="57" height="57" rx="14" fill="url(#card)" stroke="#1d1a16" stroke-opacity=".10" stroke-width="1"/>
-  <g transform="translate(4.41 0.05) translate(32 32) scale(0.82) translate(-32 -32)">
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="url(#card)"/>
+  <g transform="translate(4.62 0.05)"><g transform="translate(32 32) scale(0.86) translate(-32 -32)">
     <g transform="translate(32 32) rotate(-49)">
-      <path d="M8.4 0H17.40" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <g transform="translate(17.40 0) rotate(18)"><path d="M0 0 C2.24 -2.35 5.02 -5.2 8.45 -5.1 C11.62 -5 13.2 -2.45 13.2 0 C13.2 2.75 11.35 4.9 7.92 4.69 C5.02 4.39 2.24 2.35 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+      <path d="M8.4 0H17.40" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      <g transform="translate(17.40 0) rotate(18)"><path d="M0 0 C2.24 -2.35 5.02 -5.2 8.45 -5.1 C11.62 -5 13.2 -2.45 13.2 0 C13.2 2.75 11.35 4.9 7.92 4.69 C5.02 4.39 2.24 2.35 0 0 Z" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linejoin="round"/></g>
     </g>
     <g transform="translate(32 32) rotate(56)">
-      <path d="M8.4 0H16.20" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <g transform="translate(16.20 0) rotate(-14)"><path d="M0 0 C2.04 -2.16 4.56 -4.79 7.68 -4.7 C10.56 -4.61 12 -2.26 12 0 C12 2.54 10.32 4.51 7.2 4.32 C4.56 4.04 2.04 2.16 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+      <path d="M8.4 0H16.20" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      <g transform="translate(16.20 0) rotate(-14)"><path d="M0 0 C2.04 -2.16 4.56 -4.79 7.68 -4.7 C10.56 -4.61 12 -2.26 12 0 C12 2.54 10.32 4.51 7.2 4.32 C4.56 4.04 2.04 2.16 0 0 Z" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linejoin="round"/></g>
     </g>
     <g transform="translate(32 32) rotate(184)">
-      <path d="M8.4 0H18.20" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <g transform="translate(18.20 0) rotate(26)"><path d="M0 0 C2.18 -2.3 4.86 -5.1 8.19 -5 C11.26 -4.9 12.8 -2.4 12.8 0 C12.8 2.7 11.01 4.8 7.68 4.6 C4.86 4.3 2.18 2.3 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+      <path d="M8.4 0H18.20" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      <g transform="translate(18.20 0) rotate(26)"><path d="M0 0 C2.18 -2.3 4.86 -5.1 8.19 -5 C11.26 -4.9 12.8 -2.4 12.8 0 C12.8 2.7 11.01 4.8 7.68 4.6 C4.86 4.3 2.18 2.3 0 0 Z" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linejoin="round"/></g>
     </g>
-    <circle cx="32" cy="32" r="7.2" fill="none" stroke="url(#zhu)" stroke-width="2.5"/>
-  </g>
+    <circle cx="32" cy="32" r="7.2" fill="none" stroke="#fffaf0" stroke-width="3.6"/>
+  </g></g>
 </svg>
