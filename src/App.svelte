@@ -266,7 +266,7 @@
 {/if}
 
 {#if app.modal === 'quiz'}
-  <Modal title="自测 — 十道选择题" onclose={() => (app.modal = 'none')}>
+  <Modal title="自测 — 按章出题" onclose={() => (app.modal = 'none')}>
     <Quiz />
   </Modal>
 {/if}

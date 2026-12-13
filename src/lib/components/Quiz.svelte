@@ -1,29 +1,91 @@
 <script lang="ts">
   import { app } from '../state.svelte'
-  import { extractTerms } from '../terms'
-  import { buildQuiz, type Question } from '../quiz'
+  import { extractTerms, type TermDef } from '../terms'
+  import { buildQuiz, buildSectionQuiz, type Question } from '../quiz'
+  import { detectSections, type Section } from '../sections'
+  import { verdict, saveAttempt, lastFor, sectionKey, type Attempt } from '../mastery'
   import { sfx } from '../sound'
   import { logAnswer } from '../studyLog'
 
-  let busy = $state(true)
+  type Phase = 'setup' | 'playing' | 'done'
+
+  let phase = $state<Phase>('setup')
+  let terms = $state<TermDef[]>([])
+  let sections = $state<Section[]>([])
+  let chosen = $state<Section | null>(null)
+  let count = $state(10)
   let questions = $state<Question[]>([])
   let idx = $state(0)
   let picked = $state<string | null>(null)
   let right = $state(0)
   let wrongList = $state<Question[]>([])
+  let scope = $state('')
+  let scopeKey = $state('')
+  let loading = $state(true)
+  let warn = $state('')
 
   $effect(() => {
     const lib = app.lib
-    if (!lib || questions.length) return
+    if (!lib) return
     const t = setTimeout(() => {
-      questions = buildQuiz(extractTerms(lib, 400), 10)
-      busy = false
+      terms = extractTerms(lib, 400)
+      sections = detectSections(lib.pages)
+      loading = false
     }, 30)
     return () => clearTimeout(t)
   })
 
   const q = $derived(questions[idx] ?? null)
-  const done = $derived(idx >= questions.length && questions.length > 0)
+  const total = $derived(questions.length)
+  const ratio = $derived(total ? right / total : 0)
+  const judge = $derived(verdict(ratio))
+
+  function bookNameOf(i: number): string {
+    return app.lib?.books[i]?.name ?? '未知'
+  }
+
+  /** 这一章上一次的成绩，用于列表里「上次 7/10」 */
+  function lastOf(s: Section): Attempt | null {
+    return lastFor(sectionKey(bookNameOf(s.book), s.title, s.from))
+  }
+
+  function begin(sec: Section | null, n = count) {
+    const lib = app.lib
+    if (!lib) return
+    let qs: Question[] = []
+    if (sec) {
+      qs = buildSectionQuiz(terms, lib.pages, sec, bookNameOf(sec.book), n)
+      scope = sec.title
+      scopeKey = sectionKey(bookNameOf(sec.book), sec.title, sec.from)
+    } else {
+      qs = buildQuiz(terms, n)
+      scope = '全书随机'
+      scopeKey = `全书／${lib.name}`
+    }
+    if (!qs.length) {
+      warn = sec
+        ? '这一章能出题的术语不够（至少 2 个）。换一章，或直接用全书随机。'
+        : '术语太少（至少 4 个），凑不成选择题。'
+      return
+    }
+    warn = ''
+    questions = qs
+    idx = 0
+    right = 0
+    picked = null
+    wrongList = []
+    phase = 'playing'
+  }
+
+  $effect(() => {
+    // 答完最后一题即结算，并把成绩记下来
+    if (phase === 'playing' && total > 0 && idx >= total) {
+      phase = 'done'
+      if (scopeKey) {
+        saveAttempt({ key: scopeKey, book: scope, title: scope, at: Date.now(), right, total })
+      }
+    }
+  })
 
   function choose(opt: string) {
     if (picked || !q) return
@@ -40,18 +102,30 @@
     setTimeout(() => {
       idx++
       picked = null
-    }, opt === q.answer ? 620 : 1500)
+    }, ok ? 620 : 1600)
   }
 
-  function restart() {
-    questions = buildQuiz(extractTerms(app.lib!, 400), 10)
+  function again() {
+    if (chosen) begin(chosen)
+    else begin(null)
+  }
+
+  function retryWrong() {
+    if (!wrongList.length) return
+    questions = [...wrongList]
     idx = 0
     right = 0
     wrongList = []
     picked = null
+    phase = 'playing'
   }
 
   function onKey(e: KeyboardEvent) {
+    if (phase === 'setup' && e.key === 'Enter' && chosen) {
+      e.preventDefault()
+      begin(chosen)
+      return
+    }
     if (!q || picked) return
     const n = Number(e.key)
     if (n >= 1 && n <= 4 && q.options[n - 1]) {
@@ -63,44 +137,102 @@
 
 <svelte:window onkeydown={onKey} />
 
-{#if busy}
-  <div class="msg">正在出题…</div>
-{:else if questions.length === 0}
-  <div class="msg">
-    术语太少（至少 4 个），凑不成选择题。<br />
-    <span class="sm">题目来自术语表，换一本定义句更多的书试试。</span>
-  </div>
-{:else if done}
-  <div class="msg">
-    <div class="big">答完了</div>
-    <div class="rate">
-      <em>{Math.round((right / questions.length) * 100)}%</em>
-      <span>{right} / {questions.length} 正确</span>
+{#if !app.lib}
+  <div class="msg">先选一个书库文件夹。</div>
+{:else if loading}
+  <div class="msg">正在切章…</div>
+{:else if phase === 'setup'}
+  <div class="setup">
+    <p class="lead">
+      选一章，只考这一章。<br />
+      <span class="sm">题从本章的术语和原文里出，干扰项也是本章的邻居词——考的是你有没有真分辨。</span>
+    </p>
+
+    <div class="pick">
+      <span class="lab">题量</span>
+      <button class="chip" class:on={count === 10} onclick={() => (count = 10)}>10 题</button>
+      <button class="chip" class:on={count === 20} onclick={() => (count = 20)}>20 题</button>
     </div>
+
+    {#if sections.length}
+      <div class="list">
+        {#each sections as s (s.book + ':' + s.from + ':' + s.title)}
+          {@const last = lastOf(s)}
+          <button
+            class="sec"
+            class:on={chosen === s}
+            onclick={() => {
+              chosen = s
+              warn = ''
+            }}
+            ondblclick={() => begin(s)}
+          >
+            <span class="st">{s.title}</span>
+            <span class="sm2">
+              {bookNameOf(s.book)} · p{s.from}–{s.to} · {s.chars} 字
+              {#if last}· 上次 {last.right}/{last.total}{/if}
+            </span>
+          </button>
+        {/each}
+      </div>
+      <button class="go" disabled={!chosen} onclick={() => chosen && begin(chosen)}>
+        {#if chosen}开始测《{chosen.title}》{:else}先选一章{/if}
+      </button>
+    {:else}
+      <div class="msg2">
+        这本书没切出章节——多半是扫描版没有小标题行。<br />
+        可以先全书出题，或者换有文字层、带章节标题的版本。
+      </div>
+    {/if}
+
+    {#if warn}<div class="warn">{warn}</div>{/if}
+
+    <button class="ghost" onclick={() => begin(null)}>全书随机 {count} 题</button>
+  </div>
+{:else if phase === 'done'}
+  <div class="result">
+    <div class="verdict" data-tone={judge.tone}>{judge.label}</div>
+    <div class="rate">
+      <em>{Math.round(ratio * 100)}%</em>
+      <span>{right} / {total} 正确 · {scope}</span>
+    </div>
+    <p class="hint">{judge.hint}</p>
+
     {#if wrongList.length}
       <div class="wrongs">
-        <div class="wh">答错的 {wrongList.length} 题</div>
-        {#each wrongList as w (w.answer + w.prompt)}
+        <div class="wh">错的 {wrongList.length} 题</div>
+        {#each wrongList as w (w.term + w.prompt)}
           <div class="wrow">
-            <span class="wp">{w.prompt.length > 26 ? w.prompt.slice(0, 26) + '…' : w.prompt}</span>
-            <span class="wa">{w.ask === '这是哪个术语？' ? w.answer : w.answer.slice(0, 18) + '…'}</span>
+            <div class="wq">{w.ask}</div>
+            <div class="wp">{w.prompt}</div>
+            <div class="wa">应作：{w.answer.length > 30 ? w.answer.slice(0, 30) + '…' : w.answer}</div>
+            {#if w.source}
+              <div class="ws">原句：{w.source}</div>
+            {/if}
+            <div class="wm">{w.book} · 第 {w.page} 页</div>
           </div>
         {/each}
       </div>
-    {:else}
-      <div class="sm">全对。</div>
     {/if}
-    <button class="again" onclick={restart}>再来一轮</button>
+
+    <div class="acts">
+      {#if wrongList.length}
+        <button class="go" onclick={retryWrong}>只练错题</button>
+      {/if}
+      <button class="ghost" onclick={again}>再来一轮</button>
+      <button class="ghost" onclick={() => (phase = 'setup')}>换一章</button>
+      <button class="ghost" onclick={() => (app.modal = 'cards')}>去抽认卡</button>
+    </div>
   </div>
 {:else if q}
   <div class="hud">
-    <span>第 {idx + 1} / {questions.length} 题</span>
-    <span class="pbar"><i style="width:{((idx + 1) / questions.length) * 100}%"></i></span>
+    <span>第 {idx + 1} / {total} 题</span>
+    <span class="pbar"><i style="width:{((idx + 1) / total) * 100}%"></i></span>
     <span>正确 {right}</span>
   </div>
 
   <div class="stem">
-    <div class="ask">{q.ask}</div>
+    <div class="ask">{q.ask}{q.kind === 'cloze' ? '（原文挖空）' : ''}</div>
     <div class="prompt" class:small={q.prompt.length > 20}>{q.prompt}</div>
   </div>
 
@@ -114,13 +246,13 @@
         onclick={() => choose(opt)}
         disabled={!!picked}
       >
-        <span class="idx">{i + 1}</span>
+        <span class="ix">{i + 1}</span>
         <span class="tx">{opt}</span>
       </button>
     {/each}
   </div>
 
-  <div class="srcline">{q.book} · 第 {q.page} 页</div>
+  <div class="srcline">{q.book} · 第 {q.page} 页 · {scope}</div>
 {/if}
 
 <style>
@@ -131,37 +263,140 @@
     font-size: 12.5px;
     line-height: 2;
   }
-  .big {
-    font-size: 17px;
-    color: var(--fg);
-    margin-bottom: 14px;
-  }
   .sm {
     font-size: 11.5px;
     color: var(--fg-faint);
   }
+
+  /* ── 选题 ── */
+  .setup {
+    padding: 2px 0 6px;
+  }
+  .lead {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--fg-dim);
+  }
+  .pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lab {
+    font-size: 10.5px;
+    color: var(--fg-faint);
+    letter-spacing: 0.08em;
+  }
+  .chip {
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    font-size: 11.5px;
+    color: var(--fg-dim);
+  }
+  .chip.on {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+    background: var(--zhu-glow);
+  }
+  .list {
+    max-height: 42vh;
+    overflow: auto;
+    border-top: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+    margin-bottom: 14px;
+  }
+  .sec {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line-soft);
+    transition: 0.1s;
+  }
+  .sec:last-child {
+    border-bottom: none;
+  }
+  .sec:hover {
+    background: var(--bg-3);
+  }
+  .sec.on {
+    background: var(--zhu-glow);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .st {
+    font-family: var(--font-doc);
+    font-size: 14px;
+    color: var(--fg);
+  }
+  .sm2 {
+    font-size: 10.5px;
+    color: var(--fg-faint);
+    font-family: var(--font-mono);
+  }
+  .warn {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--accent);
+    background: var(--zhu-glow);
+    font-size: 12px;
+    color: var(--fg-dim);
+  }
+  .msg2 {
+    font-size: 12px;
+    line-height: 2;
+    color: var(--fg-faint);
+    padding: 14px 0;
+  }
+
+  /* ── 结算 ── */
+  .result {
+    text-align: center;
+    padding: 6px 0;
+  }
+  .verdict {
+    font-family: var(--font-doc);
+    font-size: 20px;
+    color: var(--fg);
+    margin-bottom: 10px;
+  }
+  .verdict[data-tone='good'] {
+    color: #3f6b33;
+  }
+  .verdict[data-tone='bad'] {
+    color: var(--accent);
+  }
   .rate {
-    margin-bottom: 16px;
+    margin-bottom: 6px;
   }
   .rate em {
     display: block;
     font-style: normal;
-    font-size: 38px;
+    font-size: 40px;
     color: var(--accent);
     font-family: var(--font-mono);
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .rate span {
-    font-size: 11.5px;
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+  .hint {
+    margin: 6px 0 14px;
+    font-size: 12px;
     color: var(--fg-faint);
   }
   .wrongs {
     text-align: left;
-    max-height: 30vh;
+    max-height: 32vh;
     overflow: auto;
     border-top: 1px solid var(--line-soft);
     padding-top: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
   .wh {
     font-size: 10.5px;
@@ -170,39 +405,86 @@
     letter-spacing: 0.08em;
   }
   .wrow {
-    display: flex;
-    gap: 10px;
-    padding: 5px 0;
+    padding: 7px 0;
     border-bottom: 1px solid var(--line-soft);
-    font-size: 12px;
+  }
+  .wq {
+    font-size: 10px;
+    color: var(--fg-faint);
   }
   .wp {
-    flex: 1;
-    min-width: 0;
-    color: var(--fg-faint);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     font-family: var(--font-doc);
+    font-size: 12.5px;
+    color: var(--fg-dim);
+    margin: 2px 0;
   }
   .wa {
-    flex: none;
-    color: #d4736f;
     font-family: var(--font-doc);
+    font-size: 12.5px;
+    color: var(--accent);
   }
-  .again {
-    margin-top: 14px;
-    padding: 7px 22px;
+  .ws {
+    font-family: var(--font-doc);
+    font-size: 11.5px;
+    color: var(--fg-faint);
+    margin-top: 3px;
+    line-height: 1.7;
+  }
+  .wm {
+    font-size: 9.5px;
+    color: var(--fg-faint);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .go {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 9px 18px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 6px;
+    background: var(--zhu-glow);
+    color: var(--accent);
+    font-size: 13px;
+    transition: 0.12s;
+  }
+  .acts .go {
+    width: auto;
+    margin: 0;
+  }
+  .go:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fffdf6;
+  }
+  .go:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .ghost {
+    display: block;
+    width: 100%;
+    padding: 7px 18px;
     border: 1px solid var(--line);
-    border-radius: 5px;
+    border-radius: 6px;
     font-size: 12.5px;
     color: var(--fg-dim);
   }
-  .again:hover {
+  .acts .ghost {
+    width: auto;
+  }
+  .ghost:hover {
     background: var(--bg-3);
     color: var(--fg);
   }
 
+  /* ── 答题 ── */
   .hud {
     display: flex;
     align-items: center;
@@ -225,7 +507,6 @@
     background: var(--accent-dim);
     transition: width 0.3s;
   }
-
   .stem {
     min-height: 96px;
     display: flex;
@@ -254,7 +535,6 @@
   .prompt.small {
     font-size: 15px;
   }
-
   .opts {
     display: flex;
     flex-direction: column;
@@ -282,7 +562,7 @@
   .opt:disabled {
     cursor: default;
   }
-  .idx {
+  .ix {
     flex: none;
     width: 18px;
     height: 18px;
@@ -300,19 +580,19 @@
   }
   .opt.right {
     border-color: #6f9c5a;
-    background: rgba(111, 156, 90, 0.12);
-    color: #a9d18e;
+    background: rgba(111, 156, 90, 0.14);
+    color: #3f6b33;
   }
-  .opt.right .idx {
+  .opt.right .ix {
     background: #6f9c5a;
     color: #10180c;
   }
   .opt.wrong {
     border-color: #b35c58;
     background: rgba(179, 92, 88, 0.12);
-    color: #e08f8b;
+    color: var(--accent);
   }
-  .opt.wrong .idx {
+  .opt.wrong .ix {
     background: #b35c58;
     color: #1a0d0d;
   }

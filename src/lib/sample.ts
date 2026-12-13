@@ -65,11 +65,29 @@ const C_PAGES: string[] = [
   '财星者，富贵之所寄也。财星有气则富，财星无气则贫。然财多身弱则为财役，故财格以身为本。',
 ]
 
+/**
+ * 章题落位：页下标 → 标题。
+ * 用三本书本来就有的篇名（论用神／论相神／论格局…），既是真实结构，
+ * 也让「章节自测」在示例库上就能跑通——否则打开只看到「没切出章节」。
+ */
+const HEADINGS: Record<number, Record<number, string>> = {
+  0: { 0: '论用神', 3: '论相神', 6: '论格局', 9: '论调候', 12: '论十神' },
+  1: { 0: '论用神', 4: '论格局', 8: '论十神' },
+  2: { 0: '论天干', 4: '论地支', 8: '论形象' },
+}
+
 function build(): Array<{ b: number; p: number; t: string }> {
   const out: Array<{ b: number; p: number; t: string }> = []
-  A_PAGES.forEach((t, i) => out.push({ b: 0, p: 101 + i, t }))
-  B_PAGES.forEach((t, i) => out.push({ b: 1, p: 451 + i, t }))
-  C_PAGES.forEach((t, i) => out.push({ b: 2, p: 701 + i, t }))
+  const push = (b: number, base: number, arr: string[]) => {
+    const heads = HEADINGS[b] ?? {}
+    arr.forEach((t, i) => {
+      const h = heads[i]
+      out.push({ b, p: base + i, t: (h ? h + '\n' : '') + t })
+    })
+  }
+  push(0, 101, A_PAGES)
+  push(1, 451, B_PAGES)
+  push(2, 701, C_PAGES)
   return out
 }
 

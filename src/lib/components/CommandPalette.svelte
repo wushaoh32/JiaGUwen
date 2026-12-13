@@ -18,7 +18,7 @@
     { label: '各家之说', hint: '视图', run: () => (app.modal = 'lenses') },
     { label: '学习记录（统计与错题）', hint: '学习', run: () => (app.modal = 'stats') },
     { label: '默写（补全术语）', hint: '学习', run: () => (app.modal = 'dictation') },
-    { label: '自测（十道选择题）', hint: '学习', run: () => (app.modal = 'quiz') },
+    { label: '章节自测（考这一章背没背下来）', hint: '学习', run: () => (app.modal = 'quiz') },
     { label: '抽认卡（背术语，间隔重复）', hint: '学习', run: () => (app.modal = 'cards') },
     { label: '术语表（自动提取定义）', hint: '视图', run: () => (app.modal = 'terms') },
     { label: '术语谱系（先学哪个）', hint: '视图', run: () => (app.modal = 'termgraph') },

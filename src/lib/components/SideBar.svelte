@@ -107,7 +107,7 @@
           <span class="idx">3</span>
           <span class="body">
             <span class="t">自测</span>
-            <span class="d">十道选择题，考分辨力</span>
+            <span class="d">选一章，考这一章背没背下来</span>
           </span>
           <span class="st">10</span>
         </button>

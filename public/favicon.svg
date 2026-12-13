@@ -8,17 +8,19 @@
     </linearGradient>
   </defs>
   <rect x="3.5" y="3.5" width="57" height="57" rx="14" fill="url(#card)" stroke="#1d1a16" stroke-opacity=".10" stroke-width="1"/>
-  <g transform="translate(32 32) rotate(-49)">
-    <path d="M8.4 0 H17.4" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    <g transform="translate(17.4 0) rotate(18)"><path d="M0 0 C2.24 -2.35 5.02 -5.20 8.45 -5.10 C11.62 -5.00 13.20 -2.45 13.20 0 C13.20 2.75 11.35 4.90 7.92 4.69 C5.02 4.39 2.24 2.35 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+  <g transform="translate(4.41 0.05) translate(32 32) scale(0.82) translate(-32 -32)">
+    <g transform="translate(32 32) rotate(-49)">
+      <path d="M8.4 0H17.40" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <g transform="translate(17.40 0) rotate(18)"><path d="M0 0 C2.24 -2.35 5.02 -5.2 8.45 -5.1 C11.62 -5 13.2 -2.45 13.2 0 C13.2 2.75 11.35 4.9 7.92 4.69 C5.02 4.39 2.24 2.35 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+    </g>
+    <g transform="translate(32 32) rotate(56)">
+      <path d="M8.4 0H16.20" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <g transform="translate(16.20 0) rotate(-14)"><path d="M0 0 C2.04 -2.16 4.56 -4.79 7.68 -4.7 C10.56 -4.61 12 -2.26 12 0 C12 2.54 10.32 4.51 7.2 4.32 C4.56 4.04 2.04 2.16 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+    </g>
+    <g transform="translate(32 32) rotate(184)">
+      <path d="M8.4 0H18.20" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <g transform="translate(18.20 0) rotate(26)"><path d="M0 0 C2.18 -2.3 4.86 -5.1 8.19 -5 C11.26 -4.9 12.8 -2.4 12.8 0 C12.8 2.7 11.01 4.8 7.68 4.6 C4.86 4.3 2.18 2.3 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
+    </g>
+    <circle cx="32" cy="32" r="7.2" fill="none" stroke="url(#zhu)" stroke-width="2.5"/>
   </g>
-  <g transform="translate(32 32) rotate(56)">
-    <path d="M8.4 0 H16.2" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    <g transform="translate(16.2 0) rotate(-14)"><path d="M0 0 C2.04 -2.16 4.56 -4.79 7.68 -4.70 C10.56 -4.61 12.00 -2.26 12.00 0 C12.00 2.54 10.32 4.51 7.20 4.32 C4.56 4.04 2.04 2.16 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
-  </g>
-  <g transform="translate(32 32) rotate(184)">
-    <path d="M8.4 0 H18.2" stroke="url(#zhu)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    <g transform="translate(18.2 0) rotate(26)"><path d="M0 0 C2.18 -2.30 4.86 -5.10 8.19 -5.00 C11.26 -4.90 12.80 -2.40 12.80 0 C12.80 2.70 11.01 4.80 7.68 4.60 C4.86 4.30 2.18 2.30 0 0 Z" fill="none" stroke="url(#zhu)" stroke-width="2.5" stroke-linejoin="round"/></g>
-  </g>
-  <circle cx="32" cy="32" r="7.2" fill="none" stroke="url(#zhu)" stroke-width="2.5"/>
 </svg>
