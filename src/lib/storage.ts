@@ -107,9 +107,28 @@ export function loadQueries(): string[] {
   return read<string[]>(QUERY_KEY, [])
 }
 
+/**
+ * 记一条搜索。
+ * 单字/单字母不进历史——那是打字过程中的半成品（「为」「w」「t」），
+ * 攒进下拉只会把真正想找的词挤下去。
+ */
 export function pushQuery(q: string): void {
-  if (!q) return
-  const list = loadQueries().filter((x) => x !== q)
-  list.unshift(q)
+  const s = q.trim()
+  if (s.length < 2) return
+  const list = loadQueries().filter((x) => x !== s)
+  list.unshift(s)
   write(QUERY_KEY, list.slice(0, 10))
+}
+
+/** 删掉一条，返回剩下的 */
+export function removeQuery(q: string): string[] {
+  const list = loadQueries().filter((x) => x !== q)
+  write(QUERY_KEY, list)
+  return list
+}
+
+/** 清空全部 */
+export function clearQueries(): string[] {
+  write(QUERY_KEY, [])
+  return []
 }

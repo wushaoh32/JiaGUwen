@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../state.svelte'
   import { buildReport } from '../report'
-  import { downloadText } from '../storage'
+  import { downloadText, loadQueries, removeQuery, clearQueries } from '../storage'
 
   let qEl = $state<HTMLInputElement | null>(null)
   let showHist = $state(false)
@@ -19,8 +19,21 @@
     }
   }
   function focus() {
-    hist = JSON.parse(localStorage.getItem('gsearch.queries') || '[]')
+    hist = loadQueries()
     showHist = hist.length > 0
+  }
+  /** 删一条：只删记录，不触发搜索，也不关下拉 */
+  function dropHist(w: string) {
+    hist = removeQuery(w)
+    if (!hist.length) showHist = false
+    qEl?.focus()
+  }
+  /** 清空：一次删干净，免得一条条点 */
+  function dropAll() {
+    clearQueries()
+    hist = []
+    showHist = false
+    qEl?.focus()
   }
   function pickHist(w: string) {
     app.query = w
@@ -58,8 +71,15 @@
     {/if}
     {#if showHist}
       <div class="hist">
+        <div class="hhead">
+          <span>近期搜索</span>
+          <button class="hall" title="清空全部搜索记录" onmousedown={(e) => { e.preventDefault(); dropAll() }}>清空记录</button>
+        </div>
         {#each hist as w (w)}
-          <button onmousedown={(e) => { e.preventDefault(); pickHist(w) }}>{w}</button>
+          <div class="hrow">
+            <button class="hq" onmousedown={(e) => { e.preventDefault(); pickHist(w) }}>{w}</button>
+            <button class="hdel" title="删除这条" onmousedown={(e) => { e.preventDefault(); dropHist(w) }}>✕</button>
+          </div>
         {/each}
       </div>
     {/if}
@@ -183,14 +203,64 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     z-index: 30;
   }
+  .hhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 6px 9px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--fg-faint);
+  }
   .hist button {
     display: block;
-    width: 100%;
     text-align: left;
     padding: 6px 9px;
     border-radius: 4px;
     font-size: 12.5px;
     color: var(--fg-dim);
+  }
+  .hrow {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .hq {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hdel {
+    flex: none;
+    width: 22px;
+    padding: 6px 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--fg-faint);
+    opacity: 0.3;
+    transition: 0.1s;
+  }
+  .hrow:hover .hdel {
+    opacity: 1;
+  }
+  .hdel:hover {
+    color: var(--accent);
+    background: var(--zhu-glow);
+  }
+  .hall {
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    color: var(--fg-faint);
+    letter-spacing: 0;
+  }
+  .hall:hover {
+    color: var(--accent);
+    background: var(--zhu-glow);
   }
   .hist button:hover {
     background: var(--sel-bg);
