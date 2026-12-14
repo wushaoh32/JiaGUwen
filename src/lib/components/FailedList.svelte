@@ -65,7 +65,10 @@
         {#if checked && !service}
           <div class="svc off">识别服务未启动 · 启动后这里会出现「用本地 OCR 识别」</div>
         {:else if service}
-          <div class="svc on">本地 OCR 已就绪（{service.workers} 个进程并行，一本 200 页约几分钟）</div>
+          <div class="svc on">
+            本地 OCR 已就绪 · {service.engine === 'win' ? '系统识别' : 'RapidOCR'} ·
+            {service.workers} 进程并行
+          </div>
         {/if}
         {#each noText as f (f.name)}
           <div class="row">

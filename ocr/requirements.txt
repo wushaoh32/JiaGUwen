@@ -1,5 +1,6 @@
-# 本地 OCR 服务依赖（首次运行 启动OCR服务.cmd 会自动装）
-rapidocr-onnxruntime>=1.3.0
+# 运行 ocr_server.py（源码方式）所需的最小依赖
+# 打包成 runtime\ocr_server.exe 后，目标机器不需要装这些
 pymupdf>=1.24.0
 pillow>=10.0.0
-numpy>=1.24
+winocr>=0.0.15          # Windows 自带识别引擎的 Python 封装（默认走这条，快）
+# rapidocr-onnxruntime  # 可选：系统缺中文 OCR 语言包时兜底，但会带来 ~700MB 依赖

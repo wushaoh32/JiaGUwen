@@ -6,6 +6,8 @@ const BASE = `http://127.0.0.1:${PORT}`
 export interface Health {
   ok: boolean
   workers: number
+  /** win = 系统自带识别（快） · rapid = rapidocr（慢但独立） */
+  engine?: string
 }
 
 export interface JobState {

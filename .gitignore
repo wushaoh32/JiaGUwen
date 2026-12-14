@@ -30,3 +30,8 @@ coverage/
 
 # 临时文件（含本地凭证，绝不能提交）
 .tmp/
+
+# OCR 独立运行时不入版本库（177MB 二进制，随分发包走）
+ocr/runtime/
+# 生成的分发包
+release/
