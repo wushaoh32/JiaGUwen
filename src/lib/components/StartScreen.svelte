@@ -141,6 +141,18 @@
     margin: 0 0 22px;
     animation: rise 0.5s 0.26s ease-out both;
   }
+  /* 开了「减少动态效果」的用户：直接给最终状态，
+     否则 animation-fill-mode: both 会让标题和按钮停在 opacity:0 —— 整页像空的 */
+  @media (prefers-reduced-motion: reduce) {
+    h1,
+    .sub,
+    .pick,
+    .sample {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;

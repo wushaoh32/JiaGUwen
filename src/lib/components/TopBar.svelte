@@ -4,6 +4,12 @@
 </script>
 
 <header class="bar">
+  {#if app.lib}
+    <button class="home" title="回到起始页（换书库 / 用示例）" onclick={() => app.clearLibrary()}>
+      <svg viewBox="0 0 16 16"><path d="M9.5 3.5 5 8l4.5 4.5" /></svg>
+      <span>首页</span>
+    </button>
+  {/if}
   <div class="brand">
     <span class="seal"><BrandMark size={19} weight={3.2} /></span>
     <div class="titles">
@@ -55,6 +61,34 @@
     border-bottom: 1px solid var(--line);
     box-shadow: 0 1px 0 rgba(209, 85, 63, 0.1);
     user-select: none;
+  }
+  /* 回起始页：以前只有左栏底部一个「换一个文件夹」，书一多就滚没了 */
+  .home {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px 4px 6px;
+    margin-right: -6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font-size: 12px;
+    color: var(--fg-dim);
+    transition: 0.12s;
+  }
+  .home:hover {
+    border-color: var(--accent-dim);
+    background: var(--zhu-glow);
+    color: var(--accent);
+  }
+  .home svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .brand {
     display: flex;

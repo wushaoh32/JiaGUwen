@@ -40,7 +40,11 @@
   <aside>
     {#if app.lib}
       <div class="sect books grow">
-        <div class="hd"><span>书库</span><em>{app.lib.books.length} 种</em></div>
+        <div class="hd">
+          <span>书库</span>
+          <em>{app.lib.books.length} 种</em>
+          <button class="swap" title="换一个书库文件夹" onclick={() => { app.clearLibrary(); refreshRecent() }}>换文件夹</button>
+        </div>
         <ul>
           {#each app.lib.books as bk, i (i)}
             <li class="rowwrap">
@@ -60,7 +64,6 @@
         {:else if app.lib.skipped > 0}
           <div class="note">{app.lib.skipped} 个文件未解析</div>
         {/if}
-        <button class="link" onclick={() => { app.clearLibrary(); refreshRecent() }}>换一个文件夹</button>
       </div>
 
       <!-- 一条有先后关系的链：提取 → 背 → 考 -->
@@ -174,6 +177,21 @@
     border-bottom: 1px solid var(--line-soft);
   }
   /* 书库限高：书多了会滚，但不能把下面的流程链挤出视野 */
+  .swap {
+    margin-left: auto;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 10px;
+    color: var(--fg-faint);
+    letter-spacing: 0;
+    transition: 0.1s;
+  }
+  .swap:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+    background: var(--zhu-glow);
+  }
   .sect.books.grow {
     flex: 0 1 auto;
     max-height: 38%;

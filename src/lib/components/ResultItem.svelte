@@ -160,10 +160,6 @@
     renderAt(pdfPage + d)
   }
 
-  $effect(() => () => {
-    if (pdfUrl) URL.revokeObjectURL(pdfUrl.split('#')[0])
-  })
-
   const docCache = new Map<number, any>()
 
   async function renderPage(e: MouseEvent) {
