@@ -1,6 +1,29 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { app } from '../state.svelte'
   import { splitUnindexed } from '../dupes'
+  import { probe } from '../ocrclient'
+
+  let { onOcr }: { onOcr?: (name: string) => void } = $props()
+  /** 本地 OCR 服务在不在；探不到就只是不给按钮，不报错 */
+  let service = $state<{ ok: boolean; workers: number } | null>(null)
+  let checked = $state(false)
+  let busy = $state('')
+
+  onMount(async () => {
+    service = await probe()
+    checked = true
+  })
+
+  async function run(name: string) {
+    if (!onOcr) return
+    busy = name
+    try {
+      onOcr(name)
+    } finally {
+      busy = ''
+    }
+  }
 
   const failed = $derived(app.lib?.failed ?? [])
   const split = $derived(splitUnindexed(failed, app.lib?.books ?? []))
@@ -31,12 +54,28 @@
           <span class="gc">{noText.length}</span>
         </div>
         <div class="why">
-          这类 PDF 每一页都是图，软件读不出字。这不是配置问题——本地打开的网页
-          不允许加载 OCR 引擎，浏览器就是这么限制的，所以暂时做不到「一键识别图片」。
-          它不影响别的书检索，可以先放着。
+          {#if service}
+            这类 PDF 每一页都是图。点右边的「用本地 OCR 识别」，软件会把原文件交给本机的识别服务，
+            认完直接并入书库——原文件不动，也不会联网。
+          {:else}
+            这类 PDF 每一页都是图。本地网页不能被浏览器允许加载 OCR 引擎，所以识别要靠软件目录里的
+            那个小服务：双击 <code>ocr\启动OCR服务.cmd</code>，回来这里就能一键识别。
+          {/if}
         </div>
+        {#if checked && !service}
+          <div class="svc off">识别服务未启动 · 启动后这里会出现「用本地 OCR 识别」</div>
+        {:else if service}
+          <div class="svc on">本地 OCR 已就绪（{service.workers} 个进程并行，一本 200 页约几分钟）</div>
+        {/if}
         {#each noText as f (f.name)}
-          <div class="row">{f.name}</div>
+          <div class="row">
+            <span class="rn">{f.name}</span>
+            {#if service}
+              <button class="ocrbtn" disabled={busy !== ''} onclick={() => run(f.name)}>
+                {busy === f.name ? '识别中…' : '用本地 OCR 识别'}
+              </button>
+            {/if}
+          </div>
         {/each}
       </div>
     {/if}
@@ -97,6 +136,43 @@
   .lead b {
     color: var(--zhu);
     font-family: var(--font-mono);
+  }
+  .svc {
+    font-size: 11.5px;
+    line-height: 1.9;
+    padding: 7px 9px;
+    margin: 2px 0 8px;
+    border-radius: 5px;
+  }
+  .svc.on {
+    background: rgba(111, 156, 90, 0.1);
+    color: #3f6b33;
+  }
+  .svc.off {
+    background: var(--bg-2);
+    color: var(--fg-faint);
+  }
+  .svc code {
+    background: var(--bg-3);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .ocrbtn {
+    flex: none;
+    padding: 2px 9px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--zhu-glow);
+  }
+  .ocrbtn:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fffdf6;
+  }
+  .ocrbtn:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
   .group.quiet .gh .gt {
     color: var(--fg-faint);

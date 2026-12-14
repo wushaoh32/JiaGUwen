@@ -36,6 +36,10 @@ class AppState {
 
   /** 书索引 -> File，用于渲染原页；来自缓存时为空 */
   fileMap = new Map<number, File>()
+  /** 没进索引的文件（按文件名），OCR 需要原始 File */
+  skippedFiles = new Map<string, File>()
+  /** 当前书库的缓存键，OCR 插入新书后仍写回同一个键 */
+  libKey = ''
 
   /** 取术语索引；第一次调用时才扫全书 */
   ensureTermIndex(): Map<string, TermDef> | null {
@@ -100,6 +104,8 @@ class AppState {
   clearLibrary(): void {
     this.lib = null
     this.fileMap = new Map()
+    this.skippedFiles = new Map()
+    this.libKey = ''
     this.query = ''
     this.hits = []
     this.terms = []

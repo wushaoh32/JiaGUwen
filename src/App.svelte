@@ -31,6 +31,8 @@
   import { getPdfjs } from './lib/pdfjs'
   import { parseFolder, parsePdfList } from './lib/pdf'
   import { mergeRefresh, planRefresh } from './lib/refresh'
+  import { insertIndex, insertOcrBook } from './lib/ocrmerge'
+  import { fetchText, probe, startOcr, waitJob } from './lib/ocrclient'
   import { cacheGet, cacheKey, cachePut } from './lib/cache'
   import { pushRecent } from './lib/storage'
 
@@ -73,9 +75,67 @@
       await cachePut(key, lib)
     }
 
+    rememberSkipped(files, lib)
+    app.libKey = key
     app.setLibrary(lib, map)
     app.loading = false
     pushRecent({ name: folder, books: lib.books.length, pages: lib.pages.length, ts: Date.now() })
+  }
+
+  /** 记下没进索引的原始 File，OCR 时要用它上传 */
+  function rememberSkipped(files: File[], lib: Library) {
+    const map = new Map<string, File>()
+    for (const f of files) {
+      if ((lib.failed ?? []).some((x) => x.name === f.name)) map.set(f.name, f)
+    }
+    app.skippedFiles = map
+  }
+
+  /**
+   * 对一本扫描件做 OCR：把原文件发给本地服务，等它认完，再把文字并进书库。
+   * 识别一本 196 页的书大约几分钟（10 进程并行），所以进度要如实显示。
+   */
+  async function ocrBook(name: string) {
+    const file = app.skippedFiles.get(name)
+    if (!file) {
+      app.showToast('找不到原文件了，请先「刷新」重新选一次文件夹')
+      return
+    }
+    const alive = await probe()
+    if (!alive) {
+      app.showToast('本地 OCR 服务没在跑：双击软件目录下 ocr\\启动OCR服务.cmd')
+      return
+    }
+
+    const cur = app.lib
+    if (!cur) return
+
+    app.loading = true
+    app.progress = { done: 0, total: 1, current: `正在上传 ${name}` }
+    try {
+      const { id, pages } = await startOcr(file)
+      app.progress = { done: 0, total: pages, current: `识别中 · ${name}` }
+      await waitJob(id, (st) => {
+        app.progress = { done: st.done, total: st.total, current: `识别中 · ${name}` }
+      })
+      const text = await fetchText(id)
+      const at = insertIndex(cur.books, name)
+      const next = insertOcrBook(cur, name, text, { size: file.size, mtime: file.lastModified })
+
+      // File 下标要跟着插点一起挪，否则「看原图」会打开错书
+      const map = new Map<number, File>()
+      for (const [k, v] of app.fileMap) map.set(k >= at ? k + 1 : k, v)
+      map.set(at, file)
+
+      if (app.libKey) await cachePut(app.libKey, next)
+      app.skippedFiles = new Map([...app.skippedFiles].filter(([k]) => k !== name))
+      app.setLibrary(next, map)
+      app.showToast(`《${name.replace(/\.pdf$/i, '')}》识别完成，已并入书库`)
+    } catch (e) {
+      app.showToast('OCR 失败：' + (e as Error).message)
+    } finally {
+      app.loading = false
+    }
   }
 
   /**
@@ -115,7 +175,10 @@
       return
     }
 
-    await cachePut(cacheKey(folder, plan.items.map((x) => x.file)), lib)
+    const rkey = cacheKey(folder, plan.items.map((x) => x.file))
+    rememberSkipped(plan.items.map((x) => x.file), lib)
+    app.libKey = rkey
+    await cachePut(rkey, lib)
     app.setLibrary(lib, fileMap)
     app.loading = false
     pushRecent({ name: folder, books: lib.books.length, pages: lib.pages.length, ts: Date.now() })
@@ -356,7 +419,7 @@
 
 {#if app.modal === 'failed'}
   <Modal title="未进入索引的文件" onclose={() => (app.modal = 'none')}>
-    <FailedList />
+    <FailedList onOcr={ocrBook} />
   </Modal>
 {/if}
 
