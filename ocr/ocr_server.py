@@ -38,7 +38,7 @@ from urllib.parse import urlparse
 PORT = int(os.environ.get("OCR_PORT", "8765"))
 FORCE = os.environ.get("OCR_ENGINE", "").strip().lower()  # 强制 win / rapid
 MAX_UPLOAD = 400 * 1024 * 1024
-DPI = int(os.environ.get("OCR_DPI", "150"))
+DPI = int(os.environ.get("OCR_DPI", "120"))
 MAX_SIDE = int(os.environ.get("OCR_MAX_SIDE", "2000"))
 
 OCR = ""  # 引擎名，启动时确定
@@ -76,7 +76,8 @@ def default_workers(engine: str) -> int:
         return env
     cores = os.cpu_count() or 4
     # 系统 OCR 很快，进程多了反而抢 PDF 解码；rapid 慢，值得多开
-    return max(2, min(4, cores // 2)) if engine == "win" else max(2, cores // 2)
+    # 系统识别单页约 0.4–0.6 秒、渲染 0.15 秒，多开进程几乎线性加速
+    return max(3, min(8, cores - 2)) if engine == "win" else max(2, cores // 2)
 
 
 # ────────────────────────── 每进程状态 ──────────────────────────
@@ -95,6 +96,93 @@ def _init_worker(pdf_path: str, engine: str) -> None:
         from rapidocr_onnxruntime import RapidOCR
 
         _RAPID = RapidOCR()
+
+
+# ────────────────────────── 系统引擎：拼版 ──────────────────────────
+_ENG = None
+
+
+def _engine():
+    """每个工作进程复用同一个识别引擎，避免逐页新建"""
+    global _ENG
+    if _ENG is None:
+        from winrt.windows.globalization import Language
+        from winrt.windows.media.ocr import OcrEngine
+
+        _ENG = OcrEngine.try_create_from_language(Language("zh-Hans"))
+    return _ENG
+
+
+def _junk(s: str) -> bool:
+    """丢掉识别出来的噪声行：没有汉字也没有数字、或同一个字重复太多"""
+    han = sum(1 for c in s if "\u4e00" <= c <= "\u9fff")
+    alnum = sum(1 for c in s if c.isalnum())
+    if han == 0 and alnum < 2:
+        return True
+    if len(s) >= 4 and len(set(s)) == 1:
+        return True
+    return False
+
+
+def _win_ocr(img) -> str:
+    """
+    按词的坐标重新拼行。
+    系统 OCR 给的 lines 会把表格、短行切碎（「丙」「寅」各成一行），
+    直接用会把一本书读成散字；按 y 聚类、x 排序重拼，正文与表格都能成行。
+    """
+    import asyncio
+
+    from winrt.windows.graphics.imaging import BitmapPixelFormat, SoftwareBitmap
+    from winrt.windows.storage.streams import DataWriter
+
+    if img.mode != "RGBA":
+        img = img.convert("RGBA")
+    writer = DataWriter()
+    writer.write_bytes(img.tobytes())
+    bitmap = SoftwareBitmap.create_copy_from_buffer(
+        writer.detach_buffer(), BitmapPixelFormat.RGBA8, img.width, img.height
+    )
+
+    res = asyncio.run(_recognize(bitmap))
+
+    words = []
+    for line in res.lines:
+        for wd in line.words:
+            r = wd.bounding_rect
+            words.append((r.x, r.y, r.width, r.height, wd.text))
+    if not words:
+        return ""
+
+    heights = sorted(w[3] for w in words)
+    h = heights[len(heights) // 2] or 1
+    words.sort(key=lambda w: (w[1], w[0]))
+
+    rows: list[list[tuple]] = []
+    cur: list[tuple] = []
+    cy = None
+    for x, y, w, hh, t in words:
+        yc = y + hh / 2
+        if cy is None or abs(yc - cy) <= h * 0.5:
+            cur.append((x, y, w, hh, t))
+            cy = yc if cy is None else (cy * len(cur) + yc) / (len(cur) + 1)
+        else:
+            rows.append(cur)
+            cur = [(x, y, w, hh, t)]
+            cy = yc
+    if cur:
+        rows.append(cur)
+
+    out = []
+    for row in rows:
+        row.sort(key=lambda w: w[0])
+        text = "".join(_tighten(w[4]) for w in row)
+        if text and not _junk(text):
+            out.append(text)
+    return "\n".join(out)
+
+
+async def _recognize(bitmap):
+    return await _engine().recognize_async(bitmap)
 
 
 def _tighten(s: str) -> str:
@@ -122,13 +210,7 @@ def _ocr_page(i: int):
     img = _page_image(i)
 
     if _ENGINE == "win":
-        import winocr
-
-        # 同步封装返回的是 dict（已经被 pickle 化），不是对象：取 lines[].text
-        r = winocr.recognize_pil_sync(img, lang="zh-Hans")
-        lines = r.get("lines", []) if isinstance(r, dict) else []
-        text = "\n".join(_tighten(l.get("text", "")) for l in lines if l.get("text", "").strip())
-        return i, text
+        return i, _win_ocr(img)
 
     import numpy as np
 
