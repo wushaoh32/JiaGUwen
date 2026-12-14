@@ -33,6 +33,8 @@
   import { mergeRefresh, planRefresh } from './lib/refresh'
   import { insertIndex, insertOcrBook } from './lib/ocrmerge'
   import { fetchText, probe, startOcr, waitJob } from './lib/ocrclient'
+  import { splitUnindexed } from './lib/dupes'
+  import OcrBar from './lib/components/OcrBar.svelte'
   import { cacheGet, cacheKey, cachePut } from './lib/cache'
   import { pushRecent } from './lib/storage'
 
@@ -80,6 +82,7 @@
     app.setLibrary(lib, map)
     app.loading = false
     pushRecent({ name: folder, books: lib.books.length, pages: lib.pages.length, ts: Date.now() })
+    setTimeout(() => void autoOcr(), 900)
   }
 
   /** 记下没进索引的原始 File，OCR 时要用它上传 */
@@ -95,47 +98,107 @@
    * 对一本扫描件做 OCR：把原文件发给本地服务，等它认完，再把文字并进书库。
    * 识别一本 196 页的书大约几分钟（10 进程并行），所以进度要如实显示。
    */
-  async function ocrBook(name: string) {
+  /** 已经自动试过的文件，避免每次刷新都重跑同一本 */
+  const ocrTried = new Set<string>()
+  let noServiceHinted = false
+
+  /** 还需要 OCR 的扫描件（只算真正读不出、且有原文件可上传的） */
+  function scannedPending(): string[] {
+    const lib = app.lib
+    if (!lib) return []
+    const { orphan } = splitUnindexed(lib.failed ?? [], lib.books)
+    return orphan
+      .filter((f) => f.reason.includes('文字层'))
+      .map((f) => f.name)
+      .filter((n) => app.skippedFiles.has(n) && !ocrTried.has(n))
+  }
+
+  /**
+   * 识别一本：上传 → 等结果 → 并进书库。
+   * 进度写在 app.ocrTask 上，由右下角的小条显示；**不占 app.loading**，
+   * 否则识别几分钟里用户什么都干不了。
+   */
+  async function runOneOcr(name: string): Promise<boolean> {
     const file = app.skippedFiles.get(name)
-    if (!file) {
-      app.showToast('找不到原文件了，请先「刷新」重新选一次文件夹')
-      return
-    }
-    const alive = await probe()
-    if (!alive) {
-      app.showToast('本地 OCR 服务没在跑：双击软件目录下 ocr\\启动OCR服务.cmd')
-      return
-    }
-
     const cur = app.lib
-    if (!cur) return
+    if (!file || !cur) return false
 
-    app.loading = true
-    app.progress = { done: 0, total: 1, current: `正在上传 ${name}` }
     try {
       const { id, pages } = await startOcr(file)
-      app.progress = { done: 0, total: pages, current: `识别中 · ${name}` }
+      app.ocrTask = { name, done: 0, total: pages, queue: 0, index: 0 }
       await waitJob(id, (st) => {
-        app.progress = { done: st.done, total: st.total, current: `识别中 · ${name}` }
+        if (app.ocrTask) app.ocrTask = { ...app.ocrTask, done: st.done, total: st.total }
       })
       const text = await fetchText(id)
-      const at = insertIndex(cur.books, name)
-      const next = insertOcrBook(cur, name, text, { size: file.size, mtime: file.lastModified })
 
-      // File 下标要跟着插点一起挪，否则「看原图」会打开错书
+      const lib = app.lib
+      if (!lib) return false
+      const at = insertIndex(lib.books, name)
+      const next = insertOcrBook(lib, name, text, { size: file.size, mtime: file.lastModified })
+
+      // File 下标跟着插点一起挪，否则「看原图」会打开错书
       const map = new Map<number, File>()
       for (const [k, v] of app.fileMap) map.set(k >= at ? k + 1 : k, v)
       map.set(at, file)
 
       if (app.libKey) await cachePut(app.libKey, next)
       app.skippedFiles = new Map([...app.skippedFiles].filter(([k]) => k !== name))
+
+      // 保留用户当前的检索词与结果位置：OCR 完成不该把页面清空
+      const q = app.query
       app.setLibrary(next, map)
-      app.showToast(`《${name.replace(/\.pdf$/i, '')}》识别完成，已并入书库`)
+      if (q.trim()) {
+        app.query = q
+        app.runSearch()
+      }
+      return true
     } catch (e) {
-      app.showToast('OCR 失败：' + (e as Error).message)
-    } finally {
-      app.loading = false
+      app.showToast('识别《' + name.replace(/\.pdf$/i, '') + '》失败：' + (e as Error).message)
+      return false
     }
+  }
+
+  /**
+   * 自动识别：打开书库后自己检查有没有扫描件，有就开始认。
+   * 用户最多看到右下角一条进度，不需要点任何按钮。
+   */
+  async function autoOcr() {
+    if (app.ocrTask) return
+    const pending = scannedPending()
+    if (!pending.length) return
+
+    const alive = await probe()
+    if (!alive) {
+      if (!noServiceHinted) {
+        noServiceHinted = true
+        app.showToast('有扫描件需要识别，但本地 OCR 服务没在跑。用桌面「典籍检索」图标打开会自动带上它。')
+      }
+      return
+    }
+
+    app.ocrAbort = false
+    let done = 0
+    for (let i = 0; i < pending.length; i++) {
+      if (app.ocrAbort) break
+      const name = pending[i]
+      app.ocrTask = { name, done: 0, total: 1, queue: pending.length, index: i + 1 }
+      ocrTried.add(name)
+      if (await runOneOcr(name)) done++
+    }
+    app.ocrTask = null
+    if (done) app.showToast(`已自动识别 ${done} 本扫描件，已并入书库`)
+  }
+
+  /** 手动入口（弹窗里的按钮）走同一条路 */
+  async function ocrBook(name: string) {
+    const alive = await probe()
+    if (!alive) {
+      app.showToast('本地 OCR 服务没在跑：用桌面「典籍检索」图标重新打开即可')
+      return
+    }
+    ocrTried.add(name)
+    await runOneOcr(name)
+    app.ocrTask = null
   }
 
   /**
@@ -188,6 +251,7 @@
     if (plan.toParse) bits.push(`重解析 ${plan.toParse} 本`)
     if (plan.removed) bits.push(`移除 ${plan.removed} 本`)
     app.showToast('已刷新：' + bits.join(' · '))
+    setTimeout(() => void autoOcr(), 600)
   }
 
   function onRefreshPick(e: Event) {
@@ -289,6 +353,8 @@
   multiple
   onchange={onRefreshPick}
 />
+
+<OcrBar />
 
 <div class="row">
   <SideBar />

@@ -35,3 +35,7 @@ coverage/
 ocr/runtime/
 # 生成的分发包
 release/
+
+# 打包产物（可分发给别人的运行时，不进版本库）
+启动典籍检索.exe
+build_launcher/

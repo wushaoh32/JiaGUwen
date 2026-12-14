@@ -58,12 +58,12 @@
             这类 PDF 每一页都是图。点右边的「用本地 OCR 识别」，软件会把原文件交给本机的识别服务，
             认完直接并入书库——原文件不动，也不会联网。
           {:else}
-            这类 PDF 每一页都是图。本地网页不能被浏览器允许加载 OCR 引擎，所以识别要靠软件目录里的
-            那个小服务：双击 <code>ocr\启动OCR服务.cmd</code>，回来这里就能一键识别。
+            这类 PDF 每一页都是图。识别要靠随软件带的本地服务——用桌面「典籍检索」图标打开软件，
+            它会自动把服务带上；识别也会自动开始，你不用点任何按钮。
           {/if}
         </div>
         {#if checked && !service}
-          <div class="svc off">识别服务未启动 · 启动后这里会出现「用本地 OCR 识别」</div>
+          <div class="svc off">识别服务未随软件启动 · 关掉本页，用桌面「典籍检索」图标重开即可</div>
         {:else if service}
           <div class="svc on">
             本地 OCR 已就绪 · {service.engine === 'win' ? '系统识别' : 'RapidOCR'} ·

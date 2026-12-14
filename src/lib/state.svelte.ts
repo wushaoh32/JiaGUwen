@@ -40,6 +40,10 @@ class AppState {
   skippedFiles = new Map<string, File>()
   /** 当前书库的缓存键，OCR 插入新书后仍写回同一个键 */
   libKey = ''
+  /** 自动 OCR 的进度条（null = 没在跑） */
+  ocrTask = $state<{ name: string; done: number; total: number; queue: number; index: number } | null>(null)
+  /** 用户点了取消 */
+  ocrAbort = false
 
   /** 取术语索引；第一次调用时才扫全书 */
   ensureTermIndex(): Map<string, TermDef> | null {
