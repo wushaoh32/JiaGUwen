@@ -43,6 +43,12 @@
         <div class="hd">
           <span>书库</span>
           <em>{app.lib.books.length} 种</em>
+          <button
+            class="swap"
+            title="文件夹里加了或换了书，点这里重扫（没变的书不重解析）"
+            disabled={app.loading}
+            onclick={() => (document.getElementById('refreshPick') as HTMLInputElement | null)?.click()}
+          >刷新</button>
           <button class="swap" title="换一个书库文件夹" onclick={() => { app.clearLibrary(); refreshRecent() }}>换文件夹</button>
         </div>
         <ul>
@@ -187,7 +193,11 @@
     letter-spacing: 0;
     transition: 0.1s;
   }
-  .swap:hover {
+  .swap:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .swap:hover:not(:disabled) {
     border-color: var(--accent-dim);
     color: var(--accent);
     background: var(--zhu-glow);

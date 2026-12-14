@@ -29,7 +29,8 @@
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
-  import { parseFolder } from './lib/pdf'
+  import { parseFolder, parsePdfList } from './lib/pdf'
+  import { mergeRefresh, planRefresh } from './lib/refresh'
   import { cacheGet, cacheKey, cachePut } from './lib/cache'
   import { pushRecent } from './lib/storage'
 
@@ -75,6 +76,61 @@
     app.setLibrary(lib, map)
     app.loading = false
     pushRecent({ name: folder, books: lib.books.length, pages: lib.pages.length, ts: Date.now() })
+  }
+
+  /**
+   * 刷新书库：文件夹里的书有增减/替换时用。
+   *
+   * 浏览器只给了「选文件夹那一刻」的文件快照，没有持续监听目录的权限，
+   * 所以刷新必须由用户再选一次同一个文件夹；能做的是让它很便宜——
+   * 按「名字 + 字节数 + 修改时间」比对，没变的书直接复用上次的解析结果。
+   */
+  async function refreshFiles(fileList: FileList) {
+    const cur = app.lib
+    if (!cur) return loadFiles(fileList)
+
+    const files = [...fileList]
+    const folder = files[0]?.webkitRelativePath?.split('/')[0] || cur.name
+    if (folder !== cur.name) return loadFiles(fileList)
+
+    const plan = planRefresh(cur.books, files)
+    if (!plan.toParse && !plan.removed) {
+      app.showToast(`文件夹没有变化（${plan.reused} 本可复用）`)
+      return
+    }
+
+    app.loading = true
+    app.progress = { done: 0, total: plan.toParse, current: '' }
+
+    const need = plan.items.filter((x) => x.reuseFrom < 0).map((x) => x.file)
+    const batch = need.length
+      ? await parsePdfList(getPdfjs(), need, (p) => (app.progress = p))
+      : { results: [] as Array<Array<{ p: number; t: string }> | null>, failures: [] as Array<{ name: string; reason: string }> }
+
+    const { lib, fileMap } = mergeRefresh(cur, plan, batch)
+
+    if (!lib.books.length) {
+      app.loading = false
+      alert('刷新后没有可用的 PDF 了')
+      return
+    }
+
+    await cachePut(cacheKey(folder, plan.items.map((x) => x.file)), lib)
+    app.setLibrary(lib, fileMap)
+    app.loading = false
+    pushRecent({ name: folder, books: lib.books.length, pages: lib.pages.length, ts: Date.now() })
+
+    const bits: string[] = []
+    if (plan.reused) bits.push(`复用 ${plan.reused} 本`)
+    if (plan.toParse) bits.push(`重解析 ${plan.toParse} 本`)
+    if (plan.removed) bits.push(`移除 ${plan.removed} 本`)
+    app.showToast('已刷新：' + bits.join(' · '))
+  }
+
+  function onRefreshPick(e: Event) {
+    const el = e.currentTarget as HTMLInputElement
+    if (el.files?.length) void refreshFiles(el.files)
+    el.value = ''
   }
 
   function jumpMark(dir: number) {
@@ -161,6 +217,15 @@
 <svelte:window onkeydown={onKeydown} onmouseup={onMouseUp} onmousedown={onMouseDown} />
 
 <TopBar />
+
+<input
+  id="refreshPick"
+  class="hiddenpick"
+  type="file"
+  webkitdirectory
+  multiple
+  onchange={onRefreshPick}
+/>
 
 <div class="row">
   <SideBar />
@@ -353,6 +418,14 @@
 <WordPop />
 
 <style>
+  .hiddenpick {
+    position: fixed;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
   .row {
     flex: 1;
     display: flex;

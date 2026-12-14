@@ -67,17 +67,21 @@ async function parseOne(
  * pdf.js 每个文档开一个独立 worker，多文档并行是真并行；
  * 但并发太高会吃内存，按核数取 1–3。
  */
-export async function parseFolder(
+export interface ParsedBatch {
+  /** 与传入的 pdfs 一一对应；null = 解析失败或没有文字层 */
+  results: Array<Array<{ p: number; t: string }> | null>
+  failures: Array<{ name: string; reason: string }>
+}
+
+/**
+ * 解析一组 PDF（并发 + 失败原因）。
+ * 单独拆出来是为了「刷新」：只把变了的文件喂进来，没变的用上次结果。
+ */
+export async function parsePdfList(
   pdfjs: typeof import('pdfjs-dist'),
-  files: File[],
+  pdfs: File[],
   onProgress: (p: ParseProgress) => void,
-): Promise<{ lib: Library; fileMap: Map<number, File> } | null> {
-  const pdfs = files
-    .filter((f) => /\.pdf$/i.test(f.name))
-    .sort((a, b) => a.name.localeCompare(b.name, 'zh'))
-
-  if (!pdfs.length) return null
-
+): Promise<ParsedBatch> {
   const results: Array<Array<{ p: number; t: string }> | null> = new Array(pdfs.length).fill(null)
   // 记下每个失败的文件和原因 —— 只报「跳过 N 个」等于没说，
   // 用户真正要知道的是「哪一本、为什么」
@@ -108,6 +112,22 @@ export async function parseFolder(
     }
   }
   await Promise.all(Array.from({ length: concurrency }, runner))
+  return { results, failures }
+}
+
+/** 把所选文件夹整库解析成 Library */
+export async function parseFolder(
+  pdfjs: typeof import('pdfjs-dist'),
+  files: File[],
+  onProgress: (p: ParseProgress) => void,
+): Promise<{ lib: Library; fileMap: Map<number, File> } | null> {
+  const pdfs = files
+    .filter((f) => /\.pdf$/i.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name, 'zh'))
+
+  if (!pdfs.length) return null
+
+  const { results, failures } = await parsePdfList(pdfjs, pdfs, onProgress)
 
   const books: Book[] = []
   const pages: Page[] = []
@@ -125,7 +145,12 @@ export async function parseFolder(
       continue
     }
     const b = books.length
-    books.push({ name: pdfs[i].name.replace(/\.pdf$/i, ''), fi: i })
+    books.push({
+      name: pdfs[i].name.replace(/\.pdf$/i, ''),
+      fi: i,
+      size: pdfs[i].size,
+      mtime: pdfs[i].lastModified,
+    })
     fileMap.set(b, pdfs[i])
     for (const it of parsed) pages.push({ b, p: it.p, t: it.t })
   }

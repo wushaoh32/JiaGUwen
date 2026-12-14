@@ -9,6 +9,10 @@ export interface Page {
 export interface Book {
   name: string
   fi?: number
+  /** 文件字节数；旧缓存没有这两个字段，缺省就当作"变过"重解析 */
+  size?: number
+  /** 文件最后修改时间（ms） */
+  mtime?: number
 }
 
 export interface Library {
@@ -20,6 +24,8 @@ export interface Library {
   skipped: number
   /** 文件夹里 PDF 总数 */
   total: number
+  /** 没进索引的文件及原因（扫描件、加密、损坏…） */
+  failed?: Array<{ name: string; reason: string }>
   /** 来自缓存（没有 File 对象，不能渲染原图） */
   noFiles?: boolean
   fromCache?: boolean
