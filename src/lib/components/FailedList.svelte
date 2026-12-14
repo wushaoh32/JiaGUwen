@@ -1,9 +1,12 @@
 <script lang="ts">
   import { app } from '../state.svelte'
+  import { splitUnindexed } from '../dupes'
 
   const failed = $derived(app.lib?.failed ?? [])
-  const noText = $derived(failed.filter((f) => f.reason.includes('文字层')))
-  const broken = $derived(failed.filter((f) => !f.reason.includes('文字层')))
+  const split = $derived(splitUnindexed(failed, app.lib?.books ?? []))
+  const noText = $derived(split.orphan.filter((f) => f.reason.includes('文字层')))
+  const broken = $derived(split.orphan.filter((f) => !f.reason.includes('文字层')))
+  const covered = $derived(split.covered)
 </script>
 
 <div class="wrap">
@@ -14,7 +17,11 @@
     </div>
   {:else}
     <div class="lead">
-      共 <b>{failed.length}</b> 个文件没有进入索引，所以搜不到它们的内容。
+      {#if split.orphan.length}
+        共 <b>{split.orphan.length}</b> 个文件没有进入索引，所以搜不到它们的内容。
+      {:else}
+        没有遗漏——剩下的文件都已在索引里。
+      {/if}
     </div>
 
     {#if noText.length}
@@ -24,11 +31,27 @@
           <span class="gc">{noText.length}</span>
         </div>
         <div class="why">
-          这类 PDF 每一页都是图片，浏览器读不出字。需要先用 OCR 工具
-          （ABBYY、Acrobat、或 <code>ocrmypdf</code>）处理一遍，再放回来解析。
+          这类 PDF 每一页都是图，软件读不出字。这不是配置问题——本地打开的网页
+          不允许加载 OCR 引擎，浏览器就是这么限制的，所以暂时做不到「一键识别图片」。
+          它不影响别的书检索，可以先放着。
         </div>
         {#each noText as f (f.name)}
           <div class="row">{f.name}</div>
+        {/each}
+      </div>
+    {/if}
+
+    {#if covered.length}
+      <div class="group quiet">
+        <div class="gh">
+          <span class="gt">已自动跳过 · 同书已有可读版本</span>
+          <span class="gc">{covered.length}</span>
+        </div>
+        {#each covered as f (f.name)}
+          <div class="row">
+            <span class="rn">{f.name}</span>
+            <span class="rr">改读《{f.twin.name}》</span>
+          </div>
         {/each}
       </div>
     {/if}
@@ -74,6 +97,12 @@
   .lead b {
     color: var(--zhu);
     font-family: var(--font-mono);
+  }
+  .group.quiet .gh .gt {
+    color: var(--fg-faint);
+  }
+  .group.quiet .rr {
+    color: var(--fg-faint);
   }
   .group {
     margin-bottom: 18px;

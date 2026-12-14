@@ -1,10 +1,15 @@
 <script lang="ts">
   import { app } from '../state.svelte'
+  import { splitUnindexed } from '../dupes'
   import { loadRecent } from '../storage'
   import { loadStates, buildQueue } from '../srs'
   import { extractTerms } from '../terms'
 
   let recent = $state(loadRecent())
+  /** 只有「真的读不出、也没有替代版本」的才算需要提醒 */
+  const orphanCount = $derived(
+    app.lib ? splitUnindexed(app.lib.failed ?? [], app.lib.books).orphan.length : 0,
+  )
   // 术语数与待复习数异步算，不阻塞首屏
   let termCount = $state<number | null>(null)
   let dueCount = $state(0)
@@ -63,9 +68,9 @@
             </li>
           {/each}
         </ul>
-        {#if (app.lib.failed?.length ?? 0) > 0}
+        {#if orphanCount > 0}
           <button class="note warn" onclick={() => (app.modal = 'failed')}>
-            {app.lib.failed!.length} 个文件没进索引 · 看是哪些 →
+            {orphanCount} 个文件没进索引 · 看是哪些 →
           </button>
         {:else if app.lib.skipped > 0}
           <div class="note">{app.lib.skipped} 个文件未解析</div>
