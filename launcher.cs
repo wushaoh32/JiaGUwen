@@ -3,7 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
 
-namespace TomeLauncher
+[assembly: System.Reflection.AssemblyTitle("甲骨文")]
+[assembly: System.Reflection.AssemblyProduct("JiaGUwen")]
+namespace JiaGUwenLauncher
 {
     internal static class Program
     {

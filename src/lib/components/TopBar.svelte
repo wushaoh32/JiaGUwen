@@ -11,7 +11,7 @@
     </button>
   {/if}
   <div class="brand">
-    <span class="seal"><BrandMark size={19} weight={3.2} /></span>
+    <span class="seal"><BrandMark size={30} /></span>
     <div class="titles">
       <span class="name">{app.lib?.name ?? '甲骨文'}</span>
       <span class="sub">
@@ -105,20 +105,7 @@
     min-width: 0;
   }
   /* 印章式标识：这是这套工具自己的记号 */
-  .seal {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    border: 2px solid var(--zhu);
-    border-radius: 4px;
-    font-family: var(--font-doc);
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--zhu);
-    background: rgba(209, 85, 63, 0.07);
-  }
+  .seal { flex: none; }
   .titles {
     display: flex;
     flex-direction: column;

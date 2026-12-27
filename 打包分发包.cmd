@@ -2,7 +2,7 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 if not exist "启动甲骨文.exe" (
-  "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:public\tome.ico /out:启动甲骨文.exe launcher.cs
+  "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:public\JiaGUwen.ico /out:启动甲骨文.exe launcher.cs
   if errorlevel 1 exit /b 1
 )
 echo 正在生成可分发包 release\ ...

@@ -14,8 +14,26 @@
 </script>
 
 <div class="start">
+  <div class="sky" aria-hidden="true">
+    <svg viewBox="0 0 900 900" fill="none" stroke="currentColor">
+      <circle cx="450" cy="450" r="394" stroke-dasharray="1 9.315" stroke-width="7"/>
+      <circle cx="450" cy="450" r="404"/>
+      <circle cx="450" cy="450" r="373"/>
+      {#each '子丑寅卯辰巳午未申酉戌亥'.split('') as branch,i}
+        <g transform={'rotate(' + (180+i*30) + ' 450 450)'}>
+          <path d="M450 46v31" />
+          <text x="450" y="31" transform={'rotate(' + (-180-i*30) + ' 450 24)'}>{branch}</text>
+        </g>
+      {/each}
+      <g class="orbit">
+        {#each [18,138,258] as a}
+          <path transform={'rotate(' + a + ' 450 450)'} fill="currentColor" d="M450 33Q451 45 461 46Q451 47 450 59Q449 47 439 46Q449 45 450 33"/>
+        {/each}
+      </g>
+    </svg>
+  </div>
   <div class="inner">
-    <div class="seal" aria-hidden="true"><BrandMark size={42} weight={2.5} /></div>
+    <div class="seal" title="甲骨文「龍」"><BrandMark size={82} /></div>
 
     <h1>甲骨文</h1>
     <p class="sub">子平法研习</p>
@@ -27,8 +45,9 @@
           {#each '子丑寅卯辰巳午未申酉戌亥'.split('') as branch, i}
             <text x={50-38*Math.sin(i*Math.PI/6)} y={53.5+38*Math.cos(i*Math.PI/6)}>{branch}</text>
           {/each}
-          <path d="M50 18V82M18 50H82M22.3 34L77.7 66M22.3 66L77.7 34" opacity=".55"/>
-          <circle cx="50" cy="50" r="6" fill="currentColor"/>
+          <path class="spokes" d="M50 18V82M18 50H82M22.3 34L77.7 66M22.3 66L77.7 34" opacity=".55"/>
+          <circle cx="50" cy="50" r="5" fill="currentColor"/>
+          <g class="dial"><path d="M47 18 50 11 53 18Z" fill="currentColor"/></g>
         </svg>
         <strong>干支助记</strong>
         <span>天干五合 · 地支刑冲合会</span>
@@ -37,7 +56,7 @@
       <button class="lesson" onclick={() => (app.modal = 'shishen')}>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="45"/>
-          <path d="M50 15 70.6 78.3 16.7 39.2 83.3 39.2 29.4 78.3Z"/>
+          <path class="star" pathLength="1" d="M50 15 70.6 78.3 16.7 39.2 83.3 39.2 29.4 78.3Z"/>
           {#each '比食财官印'.split('') as word,i}
             <g transform={'translate('+(50+35*Math.sin(i*2*Math.PI/5))+' '+(50-35*Math.cos(i*2*Math.PI/5))+')'}>
               <circle r="9" fill="var(--bg-2)"/><text y="3.5">{word}</text>
@@ -108,43 +127,46 @@
     padding-bottom: 16px;
   }
 
-  /* 朱印：整套视觉的落款 */
   .seal {
-    width: 68px;
-    height: 68px;
-    margin: 0 auto 20px;
+    width: fit-content;
+    margin: 0 auto 16px;
+    transform: rotate(-5deg);
+    filter: drop-shadow(0 5px 5px #80221323);
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
     display: grid;
     place-items: center;
-    font-family: var(--font-doc);
-    font-size: 38px;
-    font-weight: 600;
+    pointer-events: none;
     color: var(--zhu);
-    border: 2px solid var(--zhu);
-    border-radius: 8px;
-    transform: rotate(-3deg);
-    /* 之前那圈 inset 红光会把整页染成闷红，去掉；
-       只留一道极窄的外描边，让印面边缘锐利 */
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 1px 2px rgba(0, 0, 0, 0.6);
+    opacity: .14;
   }
-
-  /* 朱印盖下的那一下：大了再收，略带回弹 */
+  .sky svg { position: absolute; width: min(104%, 1020px); }
+  .sky text { fill: currentColor; stroke: none; font: 20px var(--font-doc); text-anchor: middle; }
+  .orbit, .dial, .spokes { transform-origin: 50% 50%; }
   @keyframes stamp {
-    0% {
-      transform: rotate(-3deg) scale(2.6);
-      opacity: 0;
-      filter: blur(3px);
-    }
-    55% {
-      opacity: 1;
-      filter: blur(0);
-    }
-    100% {
-      transform: rotate(-3deg) scale(1);
-      opacity: 1;
-    }
+    from { opacity: 0; transform: rotate(-13deg) scale(1.8); }
+    66% { opacity: 1; transform: rotate(-5deg) scale(.94); }
+    to { transform: rotate(-5deg) scale(1); }
   }
+  @keyframes circle { to { transform: rotate(360deg); } }
+  @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes wheel { from { transform: rotate(-90deg); opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .seal { animation: stamp .62s ease-out both; }
+    .orbit { animation: circle 100s linear infinite; }
+    .lesson { animation: rise .55s .26s ease-out backwards; }
+    .lesson:last-child { animation-delay: .38s; }
+    .dial { animation: circle 24s steps(12,end) infinite; }
+    .spokes { animation: wheel 1s .42s ease-out backwards; }
+    .star { stroke-dasharray: 1; animation: trace 1.6s .63s ease-in-out backwards; }
+    .lesson:is(:hover,:focus-visible) .spokes { animation: circle 9s linear infinite; }
+    .lesson:is(:hover,:focus-visible) .star { animation: trace 1.45s ease-out infinite; stroke-width: 2; }
+    .lesson:is(:hover,:focus-visible) { transform: translateY(-4px); box-shadow: 0 12px 26px #49351416; }
+  }
+  @media (max-width: 800px) { .sky { display: none; } }
 
   h1 {
     font-family: var(--font-doc);
@@ -195,10 +217,10 @@
     border-radius: 10px;
     box-shadow: 0 6px 22px #49351409;
     color: var(--zhu);
-    transition: border-color .2s, transform .2s;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
   }
   .lesson:last-child { color: #328579; }
-  .lesson:hover { border-color: currentColor; transform: translateY(-3px); }
+  .lesson:hover { border-color: currentColor; }
   .lesson svg { width: 92px; stroke: currentColor; fill: none; stroke-width: 1.15; }
   .lesson text { text-anchor: middle; font: 10px var(--font-doc); fill: currentColor; stroke: none; }
   .lesson strong { font: 600 24px var(--font-doc); letter-spacing: .14em; color: var(--fg); }
@@ -324,5 +346,8 @@
     opacity: 1;
     transform: none;
     color: var(--zhu);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pick, .sample, .lesson { animation: none; transition: none; }
   }
 </style>

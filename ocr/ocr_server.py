@@ -263,7 +263,7 @@ def _run_job(job_id: str, pdf_path: str, total: int) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "TomeOCR/2.0"
+    server_version = "JiaGUwenOCR/2.0"
 
     def log_message(self, fmt, *args):
         pass

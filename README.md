@@ -1,8 +1,10 @@
-# 甲骨文 · 子平法研习
+# <img src="public/JiaGUwen.png" width="48" alt="龍印"> 甲骨文 JiaGUwen · 子平法研习
 
 一款离线学习子平法的工具。先用动画记住干支与十神，再带着问题读《子平真诠》《三命通会》《滴天髓》，对照各家的说法，用练习检查自己记住了多少。
 
 ![甲骨文首页，干支助记与十神生克并列，下面可导入书库或打开示例](docs/home.png)
+
+首页的朱印取形于[香港中文大学《汉语多功能字库》收录的甲骨文「龍」](https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/oraclePiece.php?piece=%E9%BE%8D&sub=1)。图标保留了冠形、张口与卷尾，并为小尺寸加粗了笔画。
 
 ## 从哪里学起
 

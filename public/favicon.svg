@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none"><defs><linearGradient id="card" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f0582f"/><stop offset=".45" stop-color="#d3361a"/><stop offset="1" stop-color="#a02810"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="13" fill="url(#card)"/><g transform="translate(32 32) scale(0.86) translate(-32 -32)"><g transform="translate(32 32) rotate(0)"><path d="M8.6 0H17.80" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" fill="none"/><path transform="translate(17.80 0)" d="M0 0 C2.1 -2.29 5.6 -4.4 9.24 -4.05 C12.32 -3.7 14 -1.85 14 0 C14 1.85 12.32 3.7 9.24 4.05 C5.6 4.4 2.1 2.29 0 0 Z" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linejoin="round"/></g><g transform="translate(32 32) rotate(120)"><path d="M8.6 0H17.80" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" fill="none"/><path transform="translate(17.80 0)" d="M0 0 C2.1 -2.29 5.6 -4.4 9.24 -4.05 C12.32 -3.7 14 -1.85 14 0 C14 1.85 12.32 3.7 9.24 4.05 C5.6 4.4 2.1 2.29 0 0 Z" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linejoin="round"/></g><g transform="translate(32 32) rotate(240)"><path d="M8.6 0H17.80" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round" fill="none"/><path transform="translate(17.80 0)" d="M0 0 C2.1 -2.29 5.6 -4.4 9.24 -4.05 C12.32 -3.7 14 -1.85 14 0 C14 1.85 12.32 3.7 9.24 4.05 C5.6 4.4 2.1 2.29 0 0 Z" fill="none" stroke="#fffaf0" stroke-width="3.6" stroke-linejoin="round"/></g><circle cx="32" cy="32" r="7.4" fill="none" stroke="#fffaf0" stroke-width="3.6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="lacquer" x2=".72" y2="1">
+      <stop stop-color="#da4825"/><stop offset=".64" stop-color="#b62b18"/><stop offset="1" stop-color="#8c1b10"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="126" rx="23" fill="url(#lacquer)"/>
+  <rect x="7" y="7" width="114" height="114" rx="18" fill="none" stroke="#ffdda4" stroke-width="1.6" opacity=".73"/>
+  <g fill="#fff2d6">
+    <path d="M26 15 32 20 34 30 47 29 46 21 39 18 65 15 61 21 55 22 54 29 70 27 75 15 79 16 77 34 55 36 54 41 68 40 65 46 36 49 31 43 47 42 47 37 27 38Z"/>
+    <path d="M18 75 Q26 73 29 64 C34 48 49 44 65 49 C83 53 96 67 85 81 C80 88 66 93 64 99 C61 110 85 110 96 94 L92 89 111 78 106 99 101 96 C87 122 49 119 54 99 C56 88 73 83 78 75 C84 65 68 56 58 55 L60 63 72 77 58 75 51 65 36 68 Q30 81 17 82Z"/>
+    <path fill="#a72a18" d="M39 62 Q42 54 51 55 L50 60Z"/>
+    <path d="M39 74 47 69 55 80 42 86 46 79Z"/>
+  </g>
+</svg>
