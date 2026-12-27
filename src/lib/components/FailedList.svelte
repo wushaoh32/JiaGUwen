@@ -2,11 +2,11 @@
   import { onMount } from 'svelte'
   import { app } from '../state.svelte'
   import { splitUnindexed } from '../dupes'
-  import { probe } from '../ocrclient'
+  import { probe, type Health } from '../ocrclient'
 
   let { onOcr }: { onOcr?: (name: string) => void } = $props()
   /** 本地 OCR 服务在不在；探不到就只是不给按钮，不报错 */
-  let service = $state<{ ok: boolean; workers: number } | null>(null)
+  let service = $state<Health | null>(null)
   let checked = $state(false)
   let busy = $state('')
 
@@ -58,12 +58,12 @@
             这类 PDF 每一页都是图。点右边的「用本地 OCR 识别」，软件会把原文件交给本机的识别服务，
             认完直接并入书库——原文件不动，也不会联网。
           {:else}
-            这类 PDF 每一页都是图。识别要靠随软件带的本地服务——用桌面「典籍检索」图标打开软件，
+            这类 PDF 每一页都是图。识别要靠随软件带的本地服务——用桌面「甲骨文」图标打开软件，
             它会自动把服务带上；识别也会自动开始，你不用点任何按钮。
           {/if}
         </div>
         {#if checked && !service}
-          <div class="svc off">识别服务未随软件启动 · 关掉本页，用桌面「典籍检索」图标重开即可</div>
+          <div class="svc off">识别服务未随软件启动 · 关掉本页，用桌面「甲骨文」图标重开即可</div>
         {:else if service}
           <div class="svc on">
             本地 OCR 已就绪 · {service.engine === 'win' ? '系统识别' : 'RapidOCR'} ·
@@ -155,11 +155,6 @@
     background: var(--bg-2);
     color: var(--fg-faint);
   }
-  .svc code {
-    background: var(--bg-3);
-    padding: 1px 4px;
-    border-radius: 3px;
-  }
   .ocrbtn {
     flex: none;
     padding: 2px 9px;
@@ -208,14 +203,6 @@
     line-height: 1.85;
     color: var(--fg-faint);
     margin-bottom: 8px;
-  }
-  .why code {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    padding: 1px 4px;
-    border-radius: 3px;
-    background: var(--bg-3);
-    color: var(--fg-dim);
   }
   .row {
     display: flex;

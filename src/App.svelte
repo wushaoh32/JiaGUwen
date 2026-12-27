@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Library } from './lib/types'
   import TopBar from './lib/components/TopBar.svelte'
   import SideBar from './lib/components/SideBar.svelte'
   import StartScreen from './lib/components/StartScreen.svelte'
@@ -26,6 +27,8 @@
   import KeyPoints from './lib/components/KeyPoints.svelte'
   import FirstTip from './lib/components/FirstTip.svelte'
   import Reader from './lib/components/Reader.svelte'
+  import shishenPage from './lib/components/Shishen.html?raw'
+  import ZipingMnemonic from './lib/components/ZipingMnemonic.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -167,11 +170,16 @@
     const pending = scannedPending()
     if (!pending.length) return
 
-    const alive = await probe()
+    let alive = await probe()
+    if (!alive) {
+      // 启动器已改为先秒开页面、后台异步起 OCR 服务，首次探测稍等 2.5 秒再确认一次
+      await new Promise((r) => setTimeout(r, 2500))
+      alive = await probe()
+    }
     if (!alive) {
       if (!noServiceHinted) {
         noServiceHinted = true
-        app.showToast('有扫描件需要识别，但本地 OCR 服务没在跑。用桌面「典籍检索」图标打开会自动带上它。')
+        app.showToast('有扫描件需要识别，但本地 OCR 服务没在跑。用桌面「甲骨文」图标打开会自动带上它。')
       }
       return
     }
@@ -193,7 +201,7 @@
   async function ocrBook(name: string) {
     const alive = await probe()
     if (!alive) {
-      app.showToast('本地 OCR 服务没在跑：用桌面「典籍检索」图标重新打开即可')
+      app.showToast('本地 OCR 服务没在跑：用桌面「甲骨文」图标重新打开即可')
       return
     }
     ocrTried.add(name)
@@ -495,6 +503,39 @@
   </Modal>
 {/if}
 
+{#if app.modal === 'shishen'}
+  <iframe
+    title="十神生克图"
+    srcdoc={shishenPage}
+    style="position:fixed;inset:0;z-index:260;width:100%;height:100%;border:0"
+    onload={(e) => {
+      if (!(e.currentTarget instanceof HTMLIFrameElement)) return
+      const doc = e.currentTarget.contentDocument
+      const back = doc?.getElementById('back')
+      if (back) {
+        back.hidden = false
+        back.onclick = () => (app.modal = 'none')
+      }
+      doc?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') app.modal = 'none'
+      })
+      e.currentTarget.focus()
+    }}
+  ></iframe>
+{/if}
+
+{#if app.modal === 'ziping'}
+  <ZipingMnemonic
+    onClose={() => (app.modal = 'none')}
+    onSearchTerm={(w) => {
+      app.readBook = -1
+      app.query = w
+      app.runSearch()
+      app.modal = 'none'
+    }}
+  />
+{/if}
+
 {#if app.modal === 'help'}
   <Modal title="语法与快捷键" onclose={() => (app.modal = 'none')}>
     <div class="help">
@@ -518,7 +559,7 @@
       </table>
       <h3>说明</h3>
       <p>结果按相关度排序：某页命中越多、越靠前出现，排得越前。</p>
-      <p>可搜的只有带文字层的 PDF。扫描件、图片型 PDF 会被跳过（浏览器与桌面端都无法直接 OCR）。</p>
+      <p>文字版 PDF 可直接检索。扫描件需要配套的本地 OCR 服务。</p>
     </div>
   </Modal>
 {/if}
@@ -526,8 +567,8 @@
 {#if app.modal === 'about'}
   <Modal title="关于" onclose={() => (app.modal = 'none')}>
     <div class="help">
-      <h3>通用文档检索</h3>
-      <p>一个完全离线的本地 PDF 全文检索工具。不上传任何内容，不联网。</p>
+      <h3>甲骨文</h3>
+      <p>一款离线学习子平法的工具。用动画学干支和十神，读原文、对照各家说法，再用自测巩固。</p>
       <p>检索在内存中完成，百万字量级约 1 毫秒。索引缓存在本机数据库，二次打开同一书库可直接使用。</p>
       <h3>技术</h3>
       <p>Svelte 5 + TypeScript + Vite，PDF 解析用 pdf.js（Mozilla）。</p>
@@ -621,12 +662,6 @@
     text-align: center;
     color: var(--fg-faint);
     font-size: 13px;
-  }
-  .more {
-    padding: 20px;
-    text-align: center;
-    color: var(--fg-faint);
-    font-size: 11.5px;
   }
   .loading {
     flex: 1;

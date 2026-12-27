@@ -1,5 +1,5 @@
 """
-典籍检索 · 启动器
+甲骨文 · 启动器
 
 双击它：后台静默启动 OCR 服务 → 等它就绪 → 打开软件。
 用户看到的是软件窗口，不是黑框；服务在后台跑，识别扫描件时自动调用。
@@ -60,17 +60,14 @@ def start_server() -> None:
     except Exception:
         return
 
-    # 最多等 15 秒；等不到也照样打开软件（软件会自己提示服务没起来）
-    for _ in range(30):
-        if healthy(0.6):
-            return
-        time.sleep(0.5)
+    # 不阻塞等待 OCR 就绪，页面打开后软件会自动探测服务状态
+    return
 
 
 def main() -> None:
-    start_server()
     if os.path.isfile(PAGE):
         webbrowser.open("file:///" + PAGE.replace("\\", "/"))
+    start_server()
 
 
 if __name__ == "__main__":

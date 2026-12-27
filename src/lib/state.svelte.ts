@@ -5,7 +5,7 @@ import { loadExcerpts, pushQuery } from './storage'
 import { extractTerms, type TermDef } from './terms'
 import { findCacheByName } from './cache'
 
-type ModalKind = 'none' | 'excerpt' | 'compare' | 'help' | 'about' | 'graph' | 'lenses' | 'palette' | 'terms' | 'dups' | 'export' | 'cards' | 'quiz' | 'stats' | 'dictation' | 'termgraph' | 'failed' | 'variants'
+type ModalKind = 'none' | 'excerpt' | 'compare' | 'help' | 'about' | 'graph' | 'lenses' | 'palette' | 'terms' | 'dups' | 'export' | 'cards' | 'quiz' | 'stats' | 'dictation' | 'termgraph' | 'failed' | 'variants' | 'ziping' | 'shishen'
 
 class AppState {
   lib = $state<Library | null>(null)
@@ -144,7 +144,7 @@ class AppState {
     this.dist = aggregateByBook(hits)
     // 术语表可能还没建（首次检索时懒加载），建好后再算一次更准
     const idx = this.ensureTermIndex()
-    this.cooc = findCooccurring(hits, q.terms, 14, new Set(idx.keys()))
+    this.cooc = findCooccurring(hits, q.terms, 14, new Set(idx?.keys()))
     if (hits.length) pushQuery(this.query.trim())
   }
 

@@ -1,23 +1,27 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-echo ÕıÔÚÉú³É¿É·Ö·¢°ü release\ ...
+if not exist "å¯åŠ¨ç”²éª¨æ–‡.exe" (
+  "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:public\tome.ico /out:å¯åŠ¨ç”²éª¨æ–‡.exe launcher.cs
+  if errorlevel 1 exit /b 1
+)
+echo æ­£åœ¨ç”Ÿæˆå¯åˆ†å‘åŒ… release\ ...
 if exist release rmdir /s /q release
 mkdir release
 xcopy "dist\*" "release\" /E /I /Y /Q >nul
 mkdir "release\ocr"
-copy "ocr\Æô¶¯OCR·şÎñ.cmd" "release\ocr\" >nul
+copy "ocr\å¯åŠ¨OCRæœåŠ¡.cmd" "release\ocr\" >nul
 copy "ocr\README.md" "release\ocr\" >nul
 if exist "ocr\runtime" xcopy "ocr\runtime" "release\ocr\runtime\" /E /I /Y /Q >nul
-copy "docs\Ê¹ÓÃËµÃ÷.txt" "release\" >nul 2>nul
-copy "Æô¶¯µä¼®¼ìË÷.exe" "release\" >nul
+copy "docs\ä½¿ç”¨è¯´æ˜.txt" "release\" >nul 2>nul
+copy "å¯åŠ¨ç”²éª¨æ–‡.exe" "release\" >nul
 (
- echo µä¼®¼ìË÷ ¡¤ ¿É·Ö·¢°ü
+ echo ç”²éª¨æ–‡ Â· å¯åˆ†å‘åŒ…
  echo.
- echo 1. Ë«»÷ Æô¶¯µä¼®¼ìË÷.exe ´ò¿ªÈí¼ş£¨Ëü»á×Ô¶¯´øÉÏ OCR ·şÎñ£©
- echo 2. ĞèÒªÊ¶±ğÉ¨Ãè¼şÊ±£ºË«»÷ ocr\Æô¶¯OCR·şÎñ.cmd£¬±£³Ö´°¿Ú¿ª×Å
- echo 3. Õû¸öÎÄ¼ş¼Ğ¿É¿½µ½ÈÎºÎ Windows 10/11 »úÆ÷Ê¹ÓÃ£¬²»ĞèÒª°²×° Python
-) > "release\ÔõÃ´ÓÃ.txt"
+ echo 1. åŒå‡» å¯åŠ¨ç”²éª¨æ–‡.exe æ‰“å¼€è½¯ä»¶ï¼ˆå®ƒä¼šè‡ªåŠ¨å¸¦ä¸Š OCR æœåŠ¡ï¼‰
+ echo 2. éœ€è¦è¯†åˆ«æ‰«æä»¶æ—¶ï¼šåŒå‡» ocr\å¯åŠ¨OCRæœåŠ¡.cmdï¼Œä¿æŒçª—å£å¼€ç€
+ echo 3. æ•´ä¸ªæ–‡ä»¶å¤¹å¯æ‹·åˆ°ä»»ä½• Windows 10/11 æœºå™¨ä½¿ç”¨ï¼Œä¸éœ€è¦å®‰è£… Python
+) > "release\æ€ä¹ˆç”¨.txt"
 echo.
-echo Íê³É£ºrelease\  Õû¸öÎÄ¼ş¼Ğ¿½×ß¼´¿É
+echo å®Œæˆï¼šrelease\  æ•´ä¸ªæ–‡ä»¶å¤¹æ‹·èµ°å³å¯
 pause

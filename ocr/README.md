@@ -9,13 +9,13 @@
 ## 怎么用
 
 1. 双击 `启动OCR服务.cmd`（无需安装 Python，走 `runtime\ocr_server.exe`）
-2. 打开 `典籍检索` →「未进入索引的文件」
+2. 打开 `甲骨文` →「未进入索引的文件」
 3. 扫描件行尾点「用本地 OCR 识别」，等进度条跑完，自动并入书库
 
 ## 可移植性
 
 - `runtime\` 是 PyInstaller 打出来的独立运行时（约 **177 MB**），目标机器**不需要 Python、不需要联网**。
-- 整个 `E://典籍检索` 目录拷到另一台 Windows 机器即可用：启动器指向 `dist/index.html`，
+- 整个软件目录拷到另一台 Windows 机器即可用：启动器指向 `dist/index.html`，
   OCR 指向 `ocr\runtime\ocr_server.exe`，没有任何绝对路径依赖本机。
 - 唯一外部依赖：**系统的中文 OCR 语言包**（中文版 Windows 默认自带）。
   英文版 Windows 需在「设置 → 时间和语言」里添加中文语言支持，否则服务会提示没有引擎。

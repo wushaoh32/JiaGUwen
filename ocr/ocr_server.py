@@ -1,5 +1,5 @@
 """
-典籍检索 · 外挂 OCR 服务（可选组件）
+甲骨文 · 外挂 OCR 服务（可选组件）
 
 为什么是"外挂"：双击打开的本地页面（file://）既不能读本机文件，也不能起本地 Worker，
 OCR 引擎的模型与线程脚本根本加载不了。所以把识别放在这个本机小服务里，
@@ -13,7 +13,7 @@ OCR 引擎的模型与线程脚本根本加载不了。所以把识别放在这�
 
 用法：
     1. 双击 启动OCR服务.cmd（优先用 runtime\\ocr_server.exe，无需装 Python）
-    2. 打开典籍检索 →「未进入索引的文件」→ 扫描件行尾「用本地 OCR 识别」
+    2. 打开甲骨文 →「未进入索引的文件」→ 扫描件行尾「用本地 OCR 识别」
 
 接口：
     GET  /health          → {"ok":true,"engine":"win","workers":4}
@@ -368,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     global OCR
     OCR = pick_engine()
-    print("典籍检索 · 本地 OCR 服务")
+    print("甲骨文 · 本地 OCR 服务")
     if not OCR:
         print("  没有可用引擎：系统缺中文 OCR 语言包，且未安装 rapidocr。")
         print("  处理办法：Windows 设置 → 时间和语言 → 添加「中文(简体)」语言包后重试。")

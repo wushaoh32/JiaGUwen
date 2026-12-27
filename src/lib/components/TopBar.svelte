@@ -13,18 +13,26 @@
   <div class="brand">
     <span class="seal"><BrandMark size={19} weight={3.2} /></span>
     <div class="titles">
-      <span class="name">{app.lib?.name ?? '典籍检索'}</span>
+      <span class="name">{app.lib?.name ?? '甲骨文'}</span>
       <span class="sub">
         {#if app.lib}
           {app.lib.books.length} 种 · {app.lib.pages.length} 页 · 本地
         {:else}
-          本地全文检索 · 不上传
+          子平法研习 · 离线书库
         {/if}
       </span>
     </div>
   </div>
 
   <div class="acts">
+    <button class="act" title="十神生克 · 动画讲解与背诵自测" onclick={() => (app.modal = 'shishen')}>
+      <svg viewBox="0 0 16 16"><path d="M8 1.5 14.3 6 12 13.5H4L1.7 6Z M8 1.5 12 13.5 1.7 6H14.3L4 13.5Z" /></svg>
+      <span>十神生克</span>
+    </button>
+    <button class="act" title="梁湘润子平法 · 干支合冲刑会助记动画与掌诀" onclick={() => (app.modal = 'ziping')}>
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" /><path d="M8 2.4v11.2M2.4 8h11.2" /><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none" /></svg>
+      <span>干支助记</span>
+    </button>
     {#if app.lib}
       <button class="act" title="抽认卡（空格翻面，1-4 评价）" onclick={() => (app.modal = 'cards')}>
         <svg viewBox="0 0 16 16"><rect x="2" y="4" width="10" height="9" rx="1.2" /><path d="M5 2h9v9" /></svg>

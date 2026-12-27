@@ -128,6 +128,12 @@
       </div>
 
       <div class="sect">
+        <button class="item" onclick={() => (app.modal = 'ziping')}>
+          <span>干支助记</span><em>刑冲合会</em>
+        </button>
+        <button class="item" onclick={() => (app.modal = 'shishen')}>
+          <span>十神生克</span><em>动画自测</em>
+        </button>
         <button class="item" onclick={() => (app.modal = 'dups')}>
           <span>重文检测</span><em>查因袭</em>
         </button>
@@ -316,19 +322,6 @@
   .note.warn:hover {
     opacity: 1;
     text-decoration: underline;
-  }
-  .link {
-    display: block;
-    margin: 7px 16px 2px;
-    font-size: 11px;
-    color: var(--fg-faint);
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 1px;
-    text-align: left;
-  }
-  .link:hover {
-    color: var(--zhu);
-    border-bottom-color: var(--zhu);
   }
 
   /* ---- 流程链 ---- */

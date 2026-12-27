@@ -17,26 +17,49 @@
   <div class="inner">
     <div class="seal" aria-hidden="true"><BrandMark size={42} weight={2.5} /></div>
 
-    <h1>典籍检索</h1>
-    <p class="sub">把一摞 PDF 变成能查、能背、能考的书库</p>
+    <h1>甲骨文</h1>
+    <p class="sub">子平法研习</p>
 
-    <div class="steps">
-      <span><em>1</em>选文件夹</span>
-      <i></i>
-      <span><em>2</em>搜一个词</span>
-      <i></i>
-      <span><em>3</em>把词背下来</span>
+    <div class="lessons">
+      <button class="lesson" onclick={() => (app.modal = 'ziping')}>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="45" /><circle cx="50" cy="50" r="32" />
+          {#each '子丑寅卯辰巳午未申酉戌亥'.split('') as branch, i}
+            <text x={50-38*Math.sin(i*Math.PI/6)} y={53.5+38*Math.cos(i*Math.PI/6)}>{branch}</text>
+          {/each}
+          <path d="M50 18V82M18 50H82M22.3 34L77.7 66M22.3 66L77.7 34" opacity=".55"/>
+          <circle cx="50" cy="50" r="6" fill="currentColor"/>
+        </svg>
+        <strong>干支助记</strong>
+        <span>天干五合 · 地支刑冲合会</span>
+        <em>学掌诀　→</em>
+      </button>
+      <button class="lesson" onclick={() => (app.modal = 'shishen')}>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="45"/>
+          <path d="M50 15 70.6 78.3 16.7 39.2 83.3 39.2 29.4 78.3Z"/>
+          {#each '比食财官印'.split('') as word,i}
+            <g transform={'translate('+(50+35*Math.sin(i*2*Math.PI/5))+' '+(50-35*Math.cos(i*2*Math.PI/5))+')'}>
+              <circle r="9" fill="var(--bg-2)"/><text y="3.5">{word}</text>
+            </g>
+          {/each}
+        </svg>
+        <strong>十神生克</strong>
+        <span>顺生隔克 · 比喻助记</span>
+        <em>看动画　→</em>
+      </button>
     </div>
 
-    <label class="pick">
-      <span>选择书库文件夹</span>
-      <input type="file" webkitdirectory multiple onchange={changed} />
-    </label>
-
-    <button class="sample" onclick={() => { app.setLibrary(sampleLibrary()); app.query = '用神'; app.runSearch() }}>
-      先用示例试试
-      <em>3 本古籍节选改写，41 页，免下载</em>
-    </button>
+    <div class="books">
+      <label class="pick">
+        <span>导入子平书库</span>
+        <input type="file" webkitdirectory multiple onchange={changed} />
+      </label>
+      <button class="sample" onclick={() => { app.setLibrary(sampleLibrary()); app.query = '用神'; app.runSearch() }}>
+        <span>在示例书库查「用神」 →</span>
+        <em>三部典籍节选改写 · 41 页</em>
+      </button>
+    </div>
 
     <div class="tip">完全离线 · 不上传 · 索引存在本机</div>
 
@@ -80,7 +103,7 @@
   }
   .inner {
     position: relative;
-    width: min(460px, 100%);
+    width: min(620px, 100%);
     text-align: center;
     padding-bottom: 16px;
   }
@@ -125,7 +148,7 @@
 
   h1 {
     font-family: var(--font-doc);
-    font-size: 36px;
+    font-size: 44px;
     font-weight: 600;
     letter-spacing: 0.2em;
     margin: 0 0 12px;
@@ -135,9 +158,9 @@
   }
   .sub {
     font-family: var(--font-doc);
-    font-size: 12.5px;
-    color: var(--fg-faint);
-    letter-spacing: 0.08em;
+    font-size: 16px;
+    color: var(--fg-dim);
+    letter-spacing: 0.38em;
     margin: 0 0 22px;
     animation: rise 0.5s 0.26s ease-out both;
   }
@@ -159,40 +182,30 @@
       transform: translateY(10px);
     }
   }
-  /* 三步说明：把「这工具怎么用」讲清楚，而不是给一句抽象标语 */
-  .steps {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 26px;
-    font-size: 11px;
-    color: var(--fg-faint);
-  }
-  .steps span {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-  }
-  .steps em {
-    font-style: normal;
-    width: 14px;
-    height: 14px;
+  .lessons, .books { display: flex; gap: 18px; justify-content: center; align-items: center; }
+  .lessons { margin: 26px 0; }
+  .lesson {
+    flex: 1;
     display: grid;
-    place-items: center;
-    border-radius: 50%;
+    justify-items: center;
+    gap: 8px;
+    padding: 22px 6px;
+    background: var(--bg-2);
     border: 1px solid var(--line);
-    font-size: 8.5px;
-    font-family: var(--font-mono);
-    color: var(--fg-faint);
+    border-radius: 10px;
+    box-shadow: 0 6px 22px #49351409;
+    color: var(--zhu);
+    transition: border-color .2s, transform .2s;
   }
-  .steps i {
-    width: 14px;
-    height: 1px;
-    background: var(--line);
-  }
-
+  .lesson:last-child { color: #328579; }
+  .lesson:hover { border-color: currentColor; transform: translateY(-3px); }
+  .lesson svg { width: 92px; stroke: currentColor; fill: none; stroke-width: 1.15; }
+  .lesson text { text-anchor: middle; font: 10px var(--font-doc); fill: currentColor; stroke: none; }
+  .lesson strong { font: 600 24px var(--font-doc); letter-spacing: .14em; color: var(--fg); }
+  .lesson span { color: var(--fg-dim); font-size: 13px; }
+  .lesson em { font: 13px var(--font-ui); margin-top: 6px; }
+  .books { flex-wrap: wrap; }
+  @media(max-width:640px){.lessons{gap:8px}.lesson strong{font-size:18px}.lesson span{font-size:11px}}
   .pick {
     display: inline-block;
     padding: 11px 34px;
@@ -211,7 +224,6 @@
     flex-direction: column;
     align-items: center;
     gap: 3px;
-    margin-top: 14px;
     padding: 7px 16px;
     border-radius: 5px;
     border: 1px dashed var(--line);
@@ -230,6 +242,7 @@
     color: var(--zhu);
     border-style: solid;
   }
+
   .pick:hover {
     background: var(--zhu);
     color: #fff;
@@ -246,7 +259,7 @@
   }
 
   .recent {
-    margin-top: 46px;
+    margin-top: 24px;
     text-align: left;
   }
   .rh {

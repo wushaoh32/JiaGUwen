@@ -409,20 +409,6 @@
   .snip:hover {
     color: var(--accent);
   }
-  .more {
-    display: block;
-    width: 100%;
-    margin: 2px 0 4px;
-    padding: 4px;
-    font-size: 10.5px;
-    color: var(--fg-faint);
-    border-radius: 3px;
-    text-align: center;
-  }
-  .more:hover {
-    color: var(--zhu);
-    background: var(--bg-3);
-  }
   .full {
     margin: 10px 0 0;
     padding: 12px 14px;
@@ -446,14 +432,6 @@
     margin-top: 7px;
     font-size: 11.5px;
     color: var(--fg-faint);
-  }
-  .link {
-    color: var(--fg-dim);
-    border-bottom: 1px solid var(--line);
-  }
-  .link:hover {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
   }
   .cvbar {
     display: flex;

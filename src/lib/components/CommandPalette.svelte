@@ -16,6 +16,8 @@
     { label: '切换深色 / 浅色主题', hint: '窗口', run: () => (app.light = !app.light) },
     { label: '概念网络图', hint: '视图', run: () => (app.modal = 'graph') },
     { label: '各家之说', hint: '视图', run: () => (app.modal = 'lenses') },
+    { label: '十神生克（动画、比喻与自测）', hint: '学习', run: () => (app.modal = 'shishen') },
+    { label: '干支合冲刑会助记（动画与左手掌诀）', hint: '学习', run: () => (app.modal = 'ziping') },
     { label: '学习记录（统计与错题）', hint: '学习', run: () => (app.modal = 'stats') },
     { label: '默写（补全术语）', hint: '学习', run: () => (app.modal = 'dictation') },
     { label: '章节自测（考这一章背没背下来）', hint: '学习', run: () => (app.modal = 'quiz') },

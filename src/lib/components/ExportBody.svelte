@@ -7,7 +7,7 @@
     if (!lib) return ''
     const name = lib.books[b]?.name ?? ''
     const pages = lib.pages.filter((p) => p.b === b)
-    const head = `# ${name}\n\n> 共 ${pages.length} 页 · 由「通用文档检索」导出\n\n`
+    const head = `# ${name}\n\n> 共 ${pages.length} 页 · 由「甲骨文」导出\n\n`
     return head + pages.map((p) => `## 第 ${p.p} 页\n\n${p.t}\n`).join('\n')
   }
 

@@ -4,18 +4,20 @@
   let {
     title,
     wide = false,
+    full = false,
     onclose,
     children,
-  }: { title: string; wide?: boolean; onclose: () => void; children: Snippet } = $props()
+  }: { title: string; wide?: boolean; full?: boolean; onclose: () => void; children: Snippet } = $props()
 </script>
 
 <div
   class="ov"
+  class:fullov={full}
   role="presentation"
   onclick={(e) => { if (e.target === e.currentTarget) onclose() }}
   onkeydown={(e) => { if (e.key === 'Escape') onclose() }}
 >
-  <div class="box" class:wide role="dialog" aria-label={title} tabindex="-1">
+  <div class="box" class:wide class:full role="dialog" aria-label={title} tabindex="-1">
     <header>
       <span>{title}</span>
       <button onclick={onclose} title="关闭">✕</button>
@@ -45,8 +47,22 @@
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
     overflow: hidden;
   }
+  .ov.fullov {
+    padding: 12px;
+  }
   .box.wide {
-    width: min(1080px, 100%);
+    width: min(1120px, 100%);
+    max-height: 88vh;
+  }
+  .box.full {
+    width: min(1480px, 100%);
+    height: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+  }
+  .box.full .bd {
+    flex: 1;
+    padding: 16px 24px 24px;
   }
   header {
     display: flex;
